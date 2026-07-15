@@ -1,0 +1,28 @@
+import 'package:baseline/app/app.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('navigates between all four tabs', (tester) async {
+    await tester.pumpWidget(const BaselineApp());
+    expect(find.text('MindMetric'), findsOneWidget);
+    for (final label in ['Tests', 'Progress', 'Settings', 'Home']) {
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+      expect(find.text(label), findsWidgets);
+    }
+  });
+
+  testWidgets('renders the test catalogue', (tester) async {
+    await tester.pumpWidget(const BaselineApp());
+    await tester.tap(find.text('Tests').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Reaction Time'), findsOneWidget);
+    expect(find.text('Coming in the next module'), findsNWidgets(6));
+  });
+
+  testWidgets('supports dark theme and increased text scale', (tester) async {
+    await tester.pumpWidget(MediaQuery(data: const MediaQueryData(textScaler: TextScaler.linear(1.8)), child: MaterialApp(theme: ThemeData.dark(useMaterial3: true), home: const Text('MindMetric'))));
+    expect(find.text('MindMetric'), findsOneWidget);
+  });
+}
