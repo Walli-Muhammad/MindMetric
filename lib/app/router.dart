@@ -1,9 +1,12 @@
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/widgets/app_scaffold.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/daily_circuit/presentation/daily_circuit_screen.dart';
 import '../features/progress/presentation/progress_screen.dart';
+import '../features/progress/presentation/benchmark_detail_screen.dart';
 import '../features/reaction_time/presentation/reaction_time_screen.dart';
 import '../features/rule_switch/presentation/rule_switch_screen.dart';
 import '../features/rhythm_recall/presentation/rhythm_recall_screen.dart';
@@ -16,7 +19,16 @@ import '../features/tests/presentation/tests_screen.dart';
 /// The root navigation tree, using an indexed shell to preserve each tab.
 final appRouter = GoRouter(
   initialLocation: '/',
+  redirect: (_, state) async {
+    final preferences = await SharedPreferences.getInstance();
+    final complete = preferences.getBool('onboarding_complete') ?? false;
+    final isOnboarding = state.matchedLocation == '/onboarding';
+    if (!complete && !isOnboarding) return '/onboarding';
+    if (complete && isOnboarding) return '/';
+    return null;
+  },
   routes: [
+    GoRoute(path: '/onboarding', builder: (_, __) => const OnboardingScreen()),
     StatefulShellRoute.indexedStack(
       builder: (_, __, shell) => AppScaffold(navigationShell: shell),
       branches: [
@@ -34,6 +46,10 @@ final appRouter = GoRouter(
         ]),
       ],
     ),
+    GoRoute(
+        path: '/progress/:benchmarkId',
+        builder: (_, state) => BenchmarkDetailScreen(
+            benchmarkId: state.pathParameters['benchmarkId']!)),
     GoRoute(
         path: '/daily-circuit', builder: (_, __) => const DailyCircuitScreen()),
     GoRoute(

@@ -1,10 +1,10 @@
-# Baseline
+# MindMetric
 
-Baseline is a polished, game-like personal performance benchmarking app. Short activities will measure reaction speed, memory, attention, self-control, timing, rhythm, and consistency. It makes no medical, diagnostic, IQ, or guaranteed brain-training claims.
+MindMetric is a polished, game-like personal performance benchmarking app. Short activities measure reaction speed, memory, attention, self-control, timing, rhythm, and consistency. It makes no medical, diagnostic, IQ, or guaranteed brain-training claims.
 
 ## Current architecture
 
-The app is Android-first and local-first. `lib/app` contains bootstrap, root composition, and routes. `lib/core` contains shared theme and widgets. `lib/benchmark_engine` is reserved for reusable benchmark lifecycle and result logic. Product modules live under `lib/features`, with tests under `test/`. Local persistence will use SQLite and preferences.
+The app is Android-first and local-first. `lib/app` contains bootstrap, root composition, routing, onboarding, and persisted theme state. `lib/core` contains shared services, theme, widgets, and privacy-safe share cards. `lib/benchmark_engine` owns reusable benchmark lifecycle and result logic. Product modules live under `lib/features`, with tests under `test/`. SQLite stores benchmark and Daily Circuit history; shared preferences store lightweight settings and streak state. Progress analytics use robust personal-history statistics and never global percentiles.
 
 ## Local setup
 

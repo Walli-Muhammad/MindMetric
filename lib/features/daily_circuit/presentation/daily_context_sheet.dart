@@ -80,16 +80,25 @@ class _DailyContextSheetState extends State<DailyContextSheet> {
             maxLength: 200,
             decoration: const InputDecoration(labelText: 'Optional note')),
         const SizedBox(height: 12),
-        FilledButton(
-            onPressed: () => Navigator.pop(
-                context,
-                SelfReportContext(
-                    sleepDurationHours: double.tryParse(_sleep.text),
-                    caffeineCategory: _caffeine,
-                    moodCategory: _mood,
-                    exercise: _exercise,
-                    note:
-                        _note.text.trim().isEmpty ? null : _note.text.trim())),
-            child: const Text('Save context'))
+        Row(children: [
+          Expanded(
+              child: TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Skip for today'))),
+          const SizedBox(width: 12),
+          Expanded(
+              child: FilledButton(
+                  onPressed: () => Navigator.pop(
+                      context,
+                      SelfReportContext(
+                          sleepDurationHours: double.tryParse(_sleep.text),
+                          caffeineCategory: _caffeine,
+                          moodCategory: _mood,
+                          exercise: _exercise,
+                          note: _note.text.trim().isEmpty
+                              ? null
+                              : _note.text.trim())),
+                  child: const Text('Save context')))
+        ])
       ]));
 }

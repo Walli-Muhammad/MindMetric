@@ -1,6 +1,6 @@
-# Baseline architecture rules
+# MindMetric architecture rules
 
-Baseline is an Android-first, local-first Flutter app. Riverpod owns application state, go_router owns navigation, and Material 3 owns the visual system.
+MindMetric is an Android-first, local-first Flutter app. Riverpod owns application state, go_router owns navigation, and Material 3 owns the visual system.
 
 ## Structure and naming
 

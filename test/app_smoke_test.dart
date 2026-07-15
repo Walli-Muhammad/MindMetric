@@ -1,10 +1,19 @@
 import 'package:mindmetric/app/app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:mindmetric/app/router.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({'onboarding_complete': true});
+    appRouter.go('/');
+  });
+
   testWidgets('navigates between all four tabs', (tester) async {
     await tester.pumpWidget(const BaselineApp());
+    await tester.pumpAndSettle();
     expect(find.text('MindMetric'), findsOneWidget);
     for (final label in ['Tests', 'Progress', 'Settings', 'Home']) {
       await tester.tap(find.text(label).last);
@@ -15,6 +24,7 @@ void main() {
 
   testWidgets('renders the test catalogue', (tester) async {
     await tester.pumpWidget(const BaselineApp());
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Tests').last);
     await tester.pumpAndSettle();
     expect(find.text('Reaction Time'), findsOneWidget);

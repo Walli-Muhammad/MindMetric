@@ -6,6 +6,7 @@ import '../../../core/theme/design_tokens.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/metric_card.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../progress/application/performance_snapshot_provider.dart';
 import '../application/home_view_model.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -55,6 +56,8 @@ class HomeScreen extends ConsumerWidget {
                     icon: Icons.insights))
           ]),
           const SizedBox(height: AppSpacing.lg),
+          _FingerprintPreview(snapshot: ref.watch(performanceSnapshotProvider)),
+          const SizedBox(height: AppSpacing.lg),
           SectionHeader(title: 'Test categories'),
           const SizedBox(height: AppSpacing.sm),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -79,4 +82,35 @@ class HomeScreen extends ConsumerWidget {
               label: 'Browse Tests', onPressed: () => context.go('/tests')),
         ]));
   }
+}
+
+class _FingerprintPreview extends StatelessWidget {
+  const _FingerprintPreview({required this.snapshot});
+  final AsyncValue<PerformanceSnapshot> snapshot;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: snapshot.when(
+            loading: () => const LinearProgressIndicator(),
+            error: (_, __) => const Text(
+                'Your fingerprint will appear after valid sessions.'),
+            data: (data) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('PERFORMANCE FINGERPRINT', style: AppTypography.eyebrow),
+                const SizedBox(height: 8),
+                Text(data.type.name,
+                    style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 4),
+                Text(data.type.explanation),
+                TextButton(
+                    onPressed: () => context.go('/progress'),
+                    child: const Text('View progress')),
+              ],
+            ),
+          ),
+        ),
+      );
 }

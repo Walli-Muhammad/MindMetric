@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../database/local_database.dart';
 import '../../../database/local_models.dart';
 import '../../../repositories/sqlite_benchmark_repository.dart';
+import '../../../core/widgets/shareable_result_card.dart';
 import '../application/daily_circuit_controller.dart';
 import '../data/shared_preferences_streak_store.dart';
 import '../domain/daily_circuit_logic.dart';
@@ -167,6 +168,22 @@ class _DailyCircuitScreenState extends State<DailyCircuitScreen>
             title: const Text('Context note'),
             subtitle: Text(summary.contextNote!)),
       const SizedBox(height: 16),
+      OutlinedButton.icon(
+          onPressed: () => showShareCard(
+              context,
+              ShareCardData(
+                  kind: ShareCardKind.dailySummary,
+                  title: 'Daily Circuit',
+                  headline: '${summary.activitiesCompleted} activities',
+                  metrics: {
+                    'Game score': summary.totalGameScore.round().toString(),
+                    'Streak': '${summary.streak} days',
+                    'Strongest category': summary.strongestCategory
+                  },
+                  dateLabel: circuit.utcDateKey)),
+          icon: const Icon(Icons.share_outlined),
+          label: const Text('Share daily summary')),
+      const SizedBox(height: 8),
       FilledButton(
           onPressed: () => context.pop(), child: const Text('Return home'))
     ]);

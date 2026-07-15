@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../application/benchmark_controller.dart';
 import '../domain/benchmark_models.dart';
+import '../../core/widgets/shareable_result_card.dart';
 
 /// Shared activity host. The activity child owns gameplay; this widget owns lifecycle chrome.
 class BenchmarkRunnerScreen extends StatefulWidget {
@@ -121,6 +122,26 @@ class _BenchmarkRunnerScreenState extends State<BenchmarkRunnerScreen> {
           const SizedBox(height: 12),
           if (result != null) Text(result.summary),
           const Spacer(),
+          if (result != null) ...[
+            OutlinedButton.icon(
+              onPressed: () => showShareCard(
+                context,
+                ShareCardData(
+                  kind: ShareCardKind.benchmarkResult,
+                  title: widget.controller.definition.name,
+                  headline:
+                      '${result.primaryMetric.numericValue.toStringAsFixed(result.primaryMetric.precision)} ${result.primaryMetric.unit}',
+                  metrics: {
+                    'Game score': result.gameScore.round().toString(),
+                    'Consistency': result.consistencyScore.round().toString(),
+                  },
+                ),
+              ),
+              icon: const Icon(Icons.share_outlined),
+              label: const Text('Share result'),
+            ),
+            const SizedBox(height: 12),
+          ],
           FilledButton(onPressed: () {}, child: const Text('Retry')),
           const SizedBox(height: 12),
           OutlinedButton(

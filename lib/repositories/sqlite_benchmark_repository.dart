@@ -104,6 +104,13 @@ class SqliteBenchmarkRepository
     return rows.isEmpty ? null : _circuitFromRow(rows.single);
   }
 
+  /// Returns all locally stored circuits, newest first, for user export.
+  Future<List<DailyCircuit>> listDailyCircuits() async {
+    final db = await localDatabase.database;
+    final rows = await db.query('daily_circuits', orderBy: 'utc_date_key DESC');
+    return rows.map(_circuitFromRow).toList(growable: false);
+  }
+
   @override
   Future<List<String>> listCompletedCircuitDateKeys() async {
     final db = await localDatabase.database;
