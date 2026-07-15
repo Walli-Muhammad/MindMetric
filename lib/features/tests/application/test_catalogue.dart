@@ -63,7 +63,8 @@ final testCatalogueProvider = Provider<List<TestEntry>>((_) => const [
           duration: '1 min',
           difficulty: 2,
           category: 'Timing',
-          icon: Icons.timer),
+          icon: Icons.timer,
+          route: '/benchmark/time-sense'),
       TestEntry(
           id: 'rhythm_recall',
           name: 'Rhythm Recall',
@@ -71,5 +72,6 @@ final testCatalogueProvider = Provider<List<TestEntry>>((_) => const [
           duration: '2 min',
           difficulty: 2,
           category: 'Timing',
-          icon: Icons.music_note),
+          icon: Icons.music_note,
+          route: '/benchmark/rhythm-recall'),
     ]);
