@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../benchmark_engine/application/benchmark_services.dart';
 import '../../../core/services/haptics_service.dart';
 import '../../../database/local_database.dart';
 import '../../../repositories/sqlite_benchmark_repository.dart';
+import '../../../repositories/settings_repository.dart';
 import '../application/sequence_memory_controller.dart';
 
 class SequenceMemoryScreen extends StatefulWidget {
@@ -14,20 +16,31 @@ class SequenceMemoryScreen extends StatefulWidget {
 }
 
 class _SequenceMemoryScreenState extends State<SequenceMemoryScreen> {
-  late final SequenceMemoryController _controller;
+  SequenceMemoryController? _controller;
 
   @override
   void initState() {
     super.initState();
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    final preferences = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    final settings = SettingsRepository(preferences);
     final seed = DateTime.now().millisecondsSinceEpoch;
     _controller = SequenceMemoryController(
       clock: ProductionBenchmarkClock(),
       random: RandomSeeded(seed),
       repository: SqliteBenchmarkRepository(LocalDatabase()),
       idGenerator: const UuidBenchmarkSessionIdGenerator(),
-      haptics: const SystemHapticsService(),
+      haptics: settings.hapticsEnabled
+          ? const SystemHapticsService()
+          : const NoOpHapticsService(),
       seed: seed,
+      reducedMotion: settings.reducedMotion,
     )..addListener(_changed);
+    if (mounted) setState(() {});
   }
 
   void _changed() {
@@ -36,14 +49,20 @@ class _SequenceMemoryScreenState extends State<SequenceMemoryScreen> {
 
   @override
   void dispose() {
-    _controller.removeListener(_changed);
-    _controller.dispose();
+    _controller?.removeListener(_changed);
+    _controller?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = _controller.state;
+    final controller = _controller;
+    if (controller == null) {
+      return const Scaffold(
+        body: SafeArea(child: Center(child: CircularProgressIndicator())),
+      );
+    }
+    final state = controller.state;
     return Scaffold(
       appBar: AppBar(title: const Text('Sequence Memory')),
       body: SafeArea(
@@ -101,7 +120,7 @@ class _SequenceMemoryScreenState extends State<SequenceMemoryScreen> {
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: state.phase == SequencePhase.input
-              ? () => _controller.tapTile(index)
+              ? () => _controller!.tapTile(index)
               : null,
           borderRadius: BorderRadius.circular(16),
           child: Center(
@@ -128,7 +147,7 @@ class _SequenceMemoryScreenState extends State<SequenceMemoryScreen> {
               textAlign: TextAlign.center),
           const SizedBox(height: 24),
           FilledButton(
-              onPressed: _controller.start,
+              onPressed: _controller!.start,
               child: const Text('Start tutorial')),
         ],
       );
