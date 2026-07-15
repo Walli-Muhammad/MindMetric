@@ -19,33 +19,34 @@ class FakeCalculator implements ResultCalculator {
   BenchmarkResult calculate(
     BenchmarkDefinition definition,
     List<BenchmarkAttempt> attempts,
-  ) => BenchmarkResult(
-    primaryMetric: const MetricValue(
-      key: 'reaction',
-      displayName: 'Reaction',
-      numericValue: 250,
-      unit: 'ms',
-      lowerIsBetter: true,
-    ),
-    gameScore: attempts.length.toDouble(),
-    consistencyScore: 1,
-    validity: AttemptValidity.valid,
-    summary: 'Test result',
-    benchmarkVersion: definition.version,
-  );
+  ) =>
+      BenchmarkResult(
+        primaryMetric: const MetricValue(
+          key: 'reaction',
+          displayName: 'Reaction',
+          numericValue: 250,
+          unit: 'ms',
+          lowerIsBetter: true,
+        ),
+        gameScore: attempts.length.toDouble(),
+        consistencyScore: 1,
+        validity: AttemptValidity.valid,
+        summary: 'Test result',
+        benchmarkVersion: definition.version,
+      );
 }
 
 BenchmarkDefinition definition() => const BenchmarkDefinition(
-  id: 'fake',
-  name: 'Fake',
-  description: 'Test',
-  category: 'Test',
-  instructions: 'Tap when ready.',
-  estimatedDuration: Duration(seconds: 5),
-  supportedMetrics: ['reaction'],
-  minimumRecommendedAttempts: 3,
-  version: 1,
-);
+      id: 'fake',
+      name: 'Fake',
+      description: 'Test',
+      category: 'Test',
+      instructions: 'Tap when ready.',
+      estimatedDuration: Duration(seconds: 5),
+      supportedMetrics: ['reaction'],
+      minimumRecommendedAttempts: 3,
+      version: 1,
+    );
 
 void main() {
   test('allows legal lifecycle transitions and rejects illegal ones', () async {
@@ -97,9 +98,9 @@ void main() {
       controller.startCountdown();
       controller.beginActivity();
       await controller.complete([
-        const BenchmarkAttempt(
+        BenchmarkAttempt(
           attemptNumber: 1,
-          startedAt: DateTime(2026, 1, 1),
+          startedAt: DateTime.utc(2026, 1, 1),
           validity: AttemptValidity.invalid,
           invalidReason: 'Outlier',
         ),

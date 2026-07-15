@@ -74,7 +74,7 @@ class MemoryBenchmarkRepository implements BenchmarkRepository {
 /// Read-only registry of benchmark definitions.
 class BenchmarkRegistry {
   BenchmarkRegistry(Iterable<BenchmarkDefinition> definitions)
-    : _definitions = UnmodifiableListView(definitions);
+      : _definitions = UnmodifiableListView(definitions);
   final List<BenchmarkDefinition> _definitions;
   List<BenchmarkDefinition> get all => _definitions;
   BenchmarkDefinition? findById(String id) => _definitions

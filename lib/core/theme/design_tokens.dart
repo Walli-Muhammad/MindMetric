@@ -21,6 +21,8 @@ abstract final class AppMotion {
 }
 
 abstract final class AppTypography {
-  static const title = TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.5);
-  static const eyebrow = TextStyle(fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 1.1);
+  static const title =
+      TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.5);
+  static const eyebrow =
+      TextStyle(fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 1.1);
 }

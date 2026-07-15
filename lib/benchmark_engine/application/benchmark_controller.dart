@@ -28,8 +28,8 @@ class BenchmarkController extends ChangeNotifier {
     required this.seed,
     required this.calculator,
     DateTime Function()? now,
-  }) : _now = now ?? DateTime.now,
-       _state = const BenchmarkState(status: BenchmarkStatus.instructions);
+  })  : _now = now ?? DateTime.now,
+        _state = const BenchmarkState(status: BenchmarkStatus.instructions);
   final BenchmarkDefinition definition;
   final BenchmarkClock clock;
   final BenchmarkSessionIdGenerator idGenerator;
@@ -103,8 +103,9 @@ class BenchmarkController extends ChangeNotifier {
   }
 
   void cancel() {
-    if (transitionTo(BenchmarkStatus.cancelled))
+    if (transitionTo(BenchmarkStatus.cancelled)) {
       _save(status: BenchmarkStatus.cancelled);
+    }
   }
 
   Future<void> complete(List<BenchmarkAttempt> attempts) async {

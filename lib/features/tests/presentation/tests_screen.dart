@@ -12,6 +12,28 @@ class TestsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tests = ref.watch(testCatalogueProvider);
     const categories = ['Speed', 'Focus', 'Control', 'Memory', 'Timing'];
-    return Scaffold(appBar: AppBar(title: const Text('Tests')), body: ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [Text('Train your attention', style: AppTypography.title), const SizedBox(height: 6), const Text('Short, focused activities for a clearer personal baseline.'), const SizedBox(height: AppSpacing.lg), for (final category in categories) ...[SectionHeader(title: category), const SizedBox(height: AppSpacing.sm), for (final test in tests.where((item) => item.category == category)) Padding(padding: const EdgeInsets.only(bottom: AppSpacing.sm), child: BenchmarkCard(name: test.name, description: test.description, duration: test.duration, difficulty: test.difficulty, icon: test.icon)), const SizedBox(height: AppSpacing.sm)] ]));
+    return Scaffold(
+        appBar: AppBar(title: const Text('Tests')),
+        body: ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+          Text('Train your attention', style: AppTypography.title),
+          const SizedBox(height: 6),
+          const Text(
+              'Short, focused activities for a clearer personal baseline.'),
+          const SizedBox(height: AppSpacing.lg),
+          for (final category in categories) ...[
+            SectionHeader(title: category),
+            const SizedBox(height: AppSpacing.sm),
+            for (final test in tests.where((item) => item.category == category))
+              Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: BenchmarkCard(
+                      name: test.name,
+                      description: test.description,
+                      duration: test.duration,
+                      difficulty: test.difficulty,
+                      icon: test.icon)),
+            const SizedBox(height: AppSpacing.sm)
+          ]
+        ]));
   }
 }

@@ -6,5 +6,14 @@ class SectionHeader extends StatelessWidget {
   final String title;
   final String? action;
   @override
-  Widget build(BuildContext context) => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)), if (action != null) Text(action!, style: Theme.of(context).textTheme.labelLarge)]);
+  Widget build(BuildContext context) =>
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Text(title,
+            style: Theme.of(context)
+                .textTheme
+                .titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700)),
+        if (action != null)
+          Text(action!, style: Theme.of(context).textTheme.labelLarge)
+      ]);
 }

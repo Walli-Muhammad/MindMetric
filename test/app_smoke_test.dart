@@ -18,7 +18,12 @@ void main() {
     await tester.tap(find.text('Tests').last);
     await tester.pumpAndSettle();
     expect(find.text('Reaction Time'), findsOneWidget);
-    expect(find.text('Coming in the next module'), findsNWidgets(6));
+    await tester.scrollUntilVisible(
+      find.text('Sequence Memory'),
+      500,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Sequence Memory'), findsOneWidget);
   });
 
   testWidgets('supports dark theme and increased text scale', (tester) async {

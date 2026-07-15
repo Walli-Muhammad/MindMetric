@@ -12,10 +12,15 @@ abstract final class AppTheme {
       seedColor: const Color(0xFF6750A4),
       brightness: brightness,
     );
-    final base = ThemeData(useMaterial3: true, colorScheme: scheme, brightness: brightness);
+    final base = ThemeData(
+        useMaterial3: true, colorScheme: scheme, brightness: brightness);
     return base.copyWith(
       scaffoldBackgroundColor: scheme.surface,
-      cardTheme: CardThemeData(margin: EdgeInsets.zero, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card))),
+      cardTheme: CardThemeData(
+          margin: EdgeInsets.zero,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.card))),
       textTheme: base.textTheme.apply(fontFamily: 'sans-serif'),
     );
   }

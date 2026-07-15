@@ -31,21 +31,21 @@ class MetricValue {
   final bool lowerIsBetter;
   final int precision;
   Map<String, Object?> toJson() => {
-    'key': key,
-    'displayName': displayName,
-    'numericValue': numericValue,
-    'unit': unit,
-    'lowerIsBetter': lowerIsBetter,
-    'precision': precision,
-  };
+        'key': key,
+        'displayName': displayName,
+        'numericValue': numericValue,
+        'unit': unit,
+        'lowerIsBetter': lowerIsBetter,
+        'precision': precision,
+      };
   factory MetricValue.fromJson(Map<String, Object?> json) => MetricValue(
-    key: json['key']! as String,
-    displayName: json['displayName']! as String,
-    numericValue: (json['numericValue']! as num).toDouble(),
-    unit: json['unit']! as String,
-    lowerIsBetter: json['lowerIsBetter'] as bool? ?? false,
-    precision: json['precision'] as int? ?? 0,
-  );
+        key: json['key']! as String,
+        displayName: json['displayName']! as String,
+        numericValue: (json['numericValue']! as num).toDouble(),
+        unit: json['unit']! as String,
+        lowerIsBetter: json['lowerIsBetter'] as bool? ?? false,
+        precision: json['precision'] as int? ?? 0,
+      );
 }
 
 /// A timestamped raw signal from an activity, measured from a monotonic clock.
@@ -60,10 +60,10 @@ class RawBenchmarkEvent {
   final Duration monotonicTimestamp;
   final Map<String, Object?> payload;
   Map<String, Object?> toJson() => {
-    'type': type,
-    'monotonicMicros': monotonicTimestamp.inMicroseconds,
-    'payload': payload,
-  };
+        'type': type,
+        'monotonicMicros': monotonicTimestamp.inMicroseconds,
+        'payload': payload,
+      };
   factory RawBenchmarkEvent.fromJson(Map<String, Object?> json) =>
       RawBenchmarkEvent(
         type: json['type']! as String,
@@ -78,6 +78,7 @@ class RawBenchmarkEvent {
 @immutable
 class BenchmarkAttempt {
   const BenchmarkAttempt({
+    this.attemptId,
     required this.attemptNumber,
     required this.startedAt,
     this.completedAt,
@@ -86,6 +87,7 @@ class BenchmarkAttempt {
     this.validity = AttemptValidity.valid,
     this.invalidReason,
   });
+  final String? attemptId;
   final int attemptNumber;
   final DateTime startedAt;
   final DateTime? completedAt;
@@ -94,34 +96,38 @@ class BenchmarkAttempt {
   final AttemptValidity validity;
   final String? invalidReason;
   Map<String, Object?> toJson() => {
-    'attemptNumber': attemptNumber,
-    'startedAt': startedAt.toIso8601String(),
-    'completedAt': completedAt?.toIso8601String(),
-    'rawEvents': rawEvents.map((e) => e.toJson()).toList(),
-    'rawMetrics': rawMetrics.map((e) => e.toJson()).toList(),
-    'validity': validity.name,
-    'invalidReason': invalidReason,
-  };
+        'attemptId': attemptId,
+        'attemptNumber': attemptNumber,
+        'startedAt': startedAt.toIso8601String(),
+        'completedAt': completedAt?.toIso8601String(),
+        'rawEvents': rawEvents.map((e) => e.toJson()).toList(),
+        'rawMetrics': rawMetrics.map((e) => e.toJson()).toList(),
+        'validity': validity.name,
+        'invalidReason': invalidReason,
+      };
   factory BenchmarkAttempt.fromJson(
     Map<String, Object?> json,
-  ) => BenchmarkAttempt(
-    attemptNumber: json['attemptNumber']! as int,
-    startedAt: DateTime.parse(json['startedAt']! as String),
-    completedAt: json['completedAt'] == null
-        ? null
-        : DateTime.parse(json['completedAt']! as String),
-    rawEvents: (json['rawEvents'] as List)
-        .map(
-          (e) =>
-              RawBenchmarkEvent.fromJson(Map<String, Object?>.from(e as Map)),
-        )
-        .toList(),
-    rawMetrics: (json['rawMetrics'] as List)
-        .map((e) => MetricValue.fromJson(Map<String, Object?>.from(e as Map)))
-        .toList(),
-    validity: AttemptValidity.values.byName(json['validity']! as String),
-    invalidReason: json['invalidReason'] as String?,
-  );
+  ) =>
+      BenchmarkAttempt(
+        attemptId: json['attemptId'] as String?,
+        attemptNumber: json['attemptNumber']! as int,
+        startedAt: DateTime.parse(json['startedAt']! as String),
+        completedAt: json['completedAt'] == null
+            ? null
+            : DateTime.parse(json['completedAt']! as String),
+        rawEvents: (json['rawEvents'] as List)
+            .map(
+              (e) => RawBenchmarkEvent.fromJson(
+                  Map<String, Object?>.from(e as Map)),
+            )
+            .toList(),
+        rawMetrics: (json['rawMetrics'] as List)
+            .map((e) =>
+                MetricValue.fromJson(Map<String, Object?>.from(e as Map)))
+            .toList(),
+        validity: AttemptValidity.values.byName(json['validity']! as String),
+        invalidReason: json['invalidReason'] as String?,
+      );
 }
 
 /// The versioned, user-visible output of a benchmark.
@@ -143,14 +149,14 @@ class BenchmarkResult {
   final String summary;
   final int benchmarkVersion;
   Map<String, Object?> toJson() => {
-    'primaryMetric': primaryMetric.toJson(),
-    'secondaryMetrics': secondaryMetrics.map((m) => m.toJson()).toList(),
-    'gameScore': gameScore,
-    'consistencyScore': consistencyScore,
-    'validity': validity.name,
-    'summary': summary,
-    'benchmarkVersion': benchmarkVersion,
-  };
+        'primaryMetric': primaryMetric.toJson(),
+        'secondaryMetrics': secondaryMetrics.map((m) => m.toJson()).toList(),
+        'gameScore': gameScore,
+        'consistencyScore': consistencyScore,
+        'validity': validity.name,
+        'summary': summary,
+        'benchmarkVersion': benchmarkVersion,
+      };
   factory BenchmarkResult.fromJson(Map<String, Object?> json) =>
       BenchmarkResult(
         primaryMetric: MetricValue.fromJson(
@@ -228,15 +234,16 @@ class BenchmarkSession {
     BenchmarkStatus? status,
     List<BenchmarkAttempt>? attempts,
     BenchmarkResult? result,
-  }) => BenchmarkSession(
-    sessionId: sessionId,
-    benchmarkId: benchmarkId,
-    benchmarkVersion: benchmarkVersion,
-    startedAt: startedAt,
-    completedAt: completedAt ?? this.completedAt,
-    status: status ?? this.status,
-    seed: seed,
-    attempts: attempts ?? this.attempts,
-    result: result ?? this.result,
-  );
+  }) =>
+      BenchmarkSession(
+        sessionId: sessionId,
+        benchmarkId: benchmarkId,
+        benchmarkVersion: benchmarkVersion,
+        startedAt: startedAt,
+        completedAt: completedAt ?? this.completedAt,
+        status: status ?? this.status,
+        seed: seed,
+        attempts: attempts ?? this.attempts,
+        result: result ?? this.result,
+      );
 }

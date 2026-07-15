@@ -13,10 +13,18 @@ final appRouter = GoRouter(
     StatefulShellRoute.indexedStack(
       builder: (_, __, shell) => AppScaffold(navigationShell: shell),
       branches: [
-        StatefulShellBranch(routes: [GoRoute(path: '/', builder: (_, __) => const HomeScreen())]),
-        StatefulShellBranch(routes: [GoRoute(path: '/tests', builder: (_, __) => const TestsScreen())]),
-        StatefulShellBranch(routes: [GoRoute(path: '/progress', builder: (_, __) => const ProgressScreen())]),
-        StatefulShellBranch(routes: [GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen())]),
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/', builder: (_, __) => const HomeScreen())
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/tests', builder: (_, __) => const TestsScreen())
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/progress', builder: (_, __) => const ProgressScreen())
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen())
+        ]),
       ],
     ),
   ],

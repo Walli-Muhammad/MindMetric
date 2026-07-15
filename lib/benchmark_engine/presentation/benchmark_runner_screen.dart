@@ -56,74 +56,77 @@ class _BenchmarkRunnerScreenState extends State<BenchmarkRunnerScreen> {
   }
 
   Widget _body(BuildContext context, BenchmarkState state) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (state.status != BenchmarkStatus.instructions &&
-          state.status != BenchmarkStatus.completed)
-        LinearProgressIndicator(value: state.progress),
-      const SizedBox(height: 24),
-      Expanded(
-        child: switch (state.status) {
-          BenchmarkStatus.instructions => _instructions(context),
-          BenchmarkStatus.ready => _ready(context),
-          BenchmarkStatus.countdown => _message('Get ready'),
-          BenchmarkStatus.active => widget.activity(context),
-          BenchmarkStatus.paused => _message('Paused'),
-          BenchmarkStatus.completed => _result(context, state.session?.result),
-          BenchmarkStatus.cancelled => _message('Benchmark cancelled'),
-          BenchmarkStatus.error => _message(
-            state.errorMessage ?? 'Something went wrong',
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (state.status != BenchmarkStatus.instructions &&
+              state.status != BenchmarkStatus.completed)
+            LinearProgressIndicator(value: state.progress),
+          const SizedBox(height: 24),
+          Expanded(
+            child: switch (state.status) {
+              BenchmarkStatus.instructions => _instructions(context),
+              BenchmarkStatus.ready => _ready(context),
+              BenchmarkStatus.countdown => _message('Get ready'),
+              BenchmarkStatus.active => widget.activity(context),
+              BenchmarkStatus.paused => _message('Paused'),
+              BenchmarkStatus.completed =>
+                _result(context, state.session?.result),
+              BenchmarkStatus.cancelled => _message('Benchmark cancelled'),
+              BenchmarkStatus.error => _message(
+                  state.errorMessage ?? 'Something went wrong',
+                ),
+            },
           ),
-        },
-      ),
-    ],
-  );
+        ],
+      );
   Widget _instructions(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text('How it works', style: Theme.of(context).textTheme.headlineSmall),
-      const SizedBox(height: 12),
-      Text(widget.controller.definition.instructions),
-      const Spacer(),
-      FilledButton(
-        onPressed: () {
-          widget.controller.ready();
-        },
-        child: const Text('I’m ready'),
-      ),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('How it works',
+              style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 12),
+          Text(widget.controller.definition.instructions),
+          const Spacer(),
+          FilledButton(
+            onPressed: () {
+              widget.controller.ready();
+            },
+            child: const Text('I’m ready'),
+          ),
+        ],
+      );
   Widget _ready(BuildContext context) => Center(
-    child: FilledButton(
-      onPressed: () {
-        widget.controller.startCountdown();
-        widget.controller.beginActivity();
-      },
-      child: const Text('Start'),
-    ),
-  );
+        child: FilledButton(
+          onPressed: () {
+            widget.controller.startCountdown();
+            widget.controller.beginActivity();
+          },
+          child: const Text('Start'),
+        ),
+      );
   Widget _message(String text) => Center(
-    child: Text(
-      text,
-      style: Theme.of(context).textTheme.headlineMedium,
-      textAlign: TextAlign.center,
-    ),
-  );
+        child: Text(
+          text,
+          style: Theme.of(context).textTheme.headlineMedium,
+          textAlign: TextAlign.center,
+        ),
+      );
   Widget _result(BuildContext context, BenchmarkResult? result) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        'Session complete',
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 12),
-      if (result != null) Text(result.summary),
-      const Spacer(),
-      FilledButton(onPressed: () {}, child: const Text('Retry')),
-      const SizedBox(height: 12),
-      OutlinedButton(onPressed: widget.onReturn, child: const Text('Return')),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Session complete',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 12),
+          if (result != null) Text(result.summary),
+          const Spacer(),
+          FilledButton(onPressed: () {}, child: const Text('Retry')),
+          const SizedBox(height: 12),
+          OutlinedButton(
+              onPressed: widget.onReturn, child: const Text('Return')),
+        ],
+      );
   Future<void> _confirmCancel(BuildContext context) async {
     final shouldCancel = await showDialog<bool>(
       context: context,
