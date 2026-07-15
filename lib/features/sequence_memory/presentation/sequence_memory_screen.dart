@@ -170,7 +170,7 @@ class _SequenceMemoryScreenState extends State<SequenceMemoryScreen> {
             trailing: Text(result.gameScore.round().toString())),
         const SizedBox(height: 20),
         FilledButton(
-            onPressed: () => context.pop(),
+            onPressed: () => context.pop(true),
             child: const Text('Return to Tests')),
       ],
     );

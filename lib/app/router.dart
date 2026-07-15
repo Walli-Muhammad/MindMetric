@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/widgets/app_scaffold.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/daily_circuit/presentation/daily_circuit_screen.dart';
 import '../features/progress/presentation/progress_screen.dart';
 import '../features/reaction_time/presentation/reaction_time_screen.dart';
 import '../features/rule_switch/presentation/rule_switch_screen.dart';
@@ -33,6 +34,8 @@ final appRouter = GoRouter(
         ]),
       ],
     ),
+    GoRoute(
+        path: '/daily-circuit', builder: (_, __) => const DailyCircuitScreen()),
     GoRoute(
         path: '/benchmark/reaction-time',
         builder: (_, __) => const ReactionTimeScreen()),

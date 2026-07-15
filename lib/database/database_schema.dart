@@ -2,7 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 /// Versioned SQLite schema for local benchmark history.
 abstract final class DatabaseSchema {
-  static const version = 1;
+  static const version = 2;
 
   static Future<void> create(Database db, int version) async {
     await db.execute('''CREATE TABLE sessions (
@@ -37,7 +37,10 @@ abstract final class DatabaseSchema {
       status TEXT NOT NULL,
       completion_percentage REAL NOT NULL,
       aggregate_summary TEXT,
-      context_json TEXT
+      context_json TEXT,
+      generator_version INTEGER NOT NULL DEFAULT 1,
+      completed_benchmark_ids_json TEXT NOT NULL DEFAULT '[]',
+      activity_session_ids_json TEXT NOT NULL DEFAULT '{}'
     )''');
     await db.execute(
         'CREATE INDEX sessions_benchmark_idx ON sessions(benchmark_id)');
@@ -60,6 +63,13 @@ abstract final class DatabaseSchema {
         // Future migrations must be additive and receive their own version.
         case 1:
           await create(db, version);
+        case 2:
+          await db.execute(
+              'ALTER TABLE daily_circuits ADD COLUMN generator_version INTEGER NOT NULL DEFAULT 1');
+          await db.execute(
+              "ALTER TABLE daily_circuits ADD COLUMN completed_benchmark_ids_json TEXT NOT NULL DEFAULT '[]'");
+          await db.execute(
+              "ALTER TABLE daily_circuits ADD COLUMN activity_session_ids_json TEXT NOT NULL DEFAULT '{}'");
       }
     }
   }

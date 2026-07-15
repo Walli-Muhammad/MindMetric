@@ -179,7 +179,8 @@ class _RhythmRecallScreenState extends State<RhythmRecallScreen>
           trailing: Text(result.gameScore.round().toString())),
       const SizedBox(height: 20),
       FilledButton(
-          onPressed: () => context.pop(), child: const Text('Return to Tests'))
+          onPressed: () => context.pop(true),
+          child: const Text('Return to Tests'))
     ]);
   }
 }

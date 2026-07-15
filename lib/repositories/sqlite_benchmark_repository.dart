@@ -6,9 +6,14 @@ import '../benchmark_engine/application/benchmark_services.dart';
 import '../benchmark_engine/domain/benchmark_models.dart';
 import '../database/local_database.dart';
 import '../database/local_models.dart';
+import '../features/daily_circuit/domain/daily_circuit_logic.dart';
 
 /// SQLite-backed repository for benchmark sessions and daily circuits.
-class SqliteBenchmarkRepository implements BenchmarkRepository {
+class SqliteBenchmarkRepository
+    implements
+        BenchmarkRepository,
+        DailyCircuitRepository,
+        CircuitSessionRepository {
   SqliteBenchmarkRepository(this.localDatabase,
       {BenchmarkSessionIdGenerator? idGenerator})
       : _idGenerator = idGenerator ?? const UuidBenchmarkSessionIdGenerator();
@@ -43,6 +48,7 @@ class SqliteBenchmarkRepository implements BenchmarkRepository {
       _querySessions(orderBy: 'started_at DESC', limit: limit);
 
   /// Returns sessions for one benchmark, newest first.
+  @override
   Future<List<BenchmarkSession>> listSessionsForBenchmark(String benchmarkId,
           {int limit = 100}) =>
       _querySessions(
@@ -83,17 +89,30 @@ class SqliteBenchmarkRepository implements BenchmarkRepository {
           ],
           orderBy: 'completed_at ASC');
 
+  @override
   Future<void> saveDailyCircuit(DailyCircuit circuit) async {
     final db = await localDatabase.database;
     await db.insert('daily_circuits', _circuitRow(circuit),
         conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
+  @override
   Future<DailyCircuit?> getDailyCircuit(String utcDateKey) async {
     final db = await localDatabase.database;
     final rows = await db.query('daily_circuits',
         where: 'utc_date_key = ?', whereArgs: [utcDateKey], limit: 1);
     return rows.isEmpty ? null : _circuitFromRow(rows.single);
+  }
+
+  @override
+  Future<List<String>> listCompletedCircuitDateKeys() async {
+    final db = await localDatabase.database;
+    final rows = await db.query('daily_circuits',
+        columns: ['utc_date_key'],
+        where: 'status = ?',
+        whereArgs: ['completed'],
+        orderBy: 'utc_date_key ASC');
+    return rows.map((row) => row['utc_date_key']! as String).toList();
   }
 
   /// Permanently deletes all local sessions, attempts, and circuits.
@@ -257,6 +276,9 @@ class SqliteBenchmarkRepository implements BenchmarkRepository {
         'status': c.status,
         'completion_percentage': c.completionPercentage,
         'aggregate_summary': c.aggregateSummary,
+        'generator_version': c.generatorVersion,
+        'completed_benchmark_ids_json': jsonEncode(c.completedBenchmarkIds),
+        'activity_session_ids_json': jsonEncode(c.activitySessionIds),
         'context_json': c.context == null
             ? null
             : jsonEncode({
@@ -269,10 +291,20 @@ class SqliteBenchmarkRepository implements BenchmarkRepository {
       };
   DailyCircuit _circuitFromRow(Map<String, Object?> row) {
     List<String> ids = const [];
+    List<String> completedIds = const [];
+    Map<String, String> sessionIds = const {};
     SelfReportContext? context;
     try {
       ids = List<String>.from(
           jsonDecode(row['benchmark_ids_json']! as String) as List);
+    } catch (_) {}
+    try {
+      completedIds = List<String>.from(
+          jsonDecode(row['completed_benchmark_ids_json']! as String) as List);
+    } catch (_) {}
+    try {
+      sessionIds = Map<String, String>.from(
+          jsonDecode(row['activity_session_ids_json']! as String) as Map);
     } catch (_) {}
     try {
       final json = jsonDecode(row['context_json']! as String) as Map;
@@ -289,6 +321,9 @@ class SqliteBenchmarkRepository implements BenchmarkRepository {
         benchmarkIds: ids,
         status: row['status']! as String,
         completionPercentage: (row['completion_percentage']! as num).toDouble(),
+        generatorVersion: row['generator_version'] as int? ?? 1,
+        completedBenchmarkIds: completedIds,
+        activitySessionIds: sessionIds,
         aggregateSummary: row['aggregate_summary'] as String?,
         context: context);
   }

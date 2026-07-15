@@ -38,7 +38,7 @@ class HomeScreen extends ConsumerWidget {
                         const SizedBox(height: 16),
                         PrimaryButton(
                             label: 'Start Daily Circuit',
-                            onPressed: () => context.go('/tests'))
+                            onPressed: () => context.push('/daily-circuit'))
                       ]))),
           const SizedBox(height: AppSpacing.lg),
           Row(children: [

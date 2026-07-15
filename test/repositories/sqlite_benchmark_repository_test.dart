@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:mindmetric/benchmark_engine/domain/benchmark_models.dart';
 import 'package:mindmetric/database/local_database.dart';
+import 'package:mindmetric/database/local_models.dart';
+import 'package:mindmetric/database/database_schema.dart';
 import 'package:mindmetric/repositories/sqlite_benchmark_repository.dart';
 
 BenchmarkSession session(String id,
@@ -119,5 +121,40 @@ void main() {
         .save(session('good', completedAt: DateTime.utc(2026, 1, 2)));
     await repository.deleteAllData();
     expect(await repository.listRecentSessions(), isEmpty);
+  });
+
+  test('round trips resumable daily circuit fields', () async {
+    const circuit = DailyCircuit(
+        circuitId: 'daily-v1-2026-07-15',
+        utcDateKey: '2026-07-15',
+        benchmarkIds: ['a', 'b', 'c', 'd'],
+        status: 'in_progress',
+        completionPercentage: .25,
+        generatorVersion: 1,
+        completedBenchmarkIds: ['a'],
+        activitySessionIds: {'a': 'session-a'},
+        context: SelfReportContext(note: 'Focused'));
+    await repository.saveDailyCircuit(circuit);
+    final loaded = await repository.getDailyCircuit('2026-07-15');
+    expect(loaded?.completedBenchmarkIds, ['a']);
+    expect(loaded?.activitySessionIds['a'], 'session-a');
+    expect(loaded?.context?.note, 'Focused');
+  });
+
+  test('migrates version one daily circuits to resumable schema', () async {
+    final db = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    await db.execute(
+        "CREATE TABLE daily_circuits (circuit_id TEXT PRIMARY KEY, utc_date_key TEXT NOT NULL UNIQUE, benchmark_ids_json TEXT NOT NULL, status TEXT NOT NULL, completion_percentage REAL NOT NULL, aggregate_summary TEXT, context_json TEXT)");
+    await DatabaseSchema.migrate(db, 1, 2);
+    final columns = await db.rawQuery('PRAGMA table_info(daily_circuits)');
+    final names = columns.map((row) => row['name']).toSet();
+    expect(
+        names,
+        containsAll([
+          'generator_version',
+          'completed_benchmark_ids_json',
+          'activity_session_ids_json'
+        ]));
+    await db.close();
   });
 }
