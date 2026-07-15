@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/design_tokens.dart';
 import '../../../core/widgets/benchmark_card.dart';
@@ -31,7 +32,11 @@ class TestsScreen extends ConsumerWidget {
                       description: test.description,
                       duration: test.duration,
                       difficulty: test.difficulty,
-                      icon: test.icon)),
+                      icon: test.icon,
+                      available: test.available,
+                      onTap: test.route == null
+                          ? null
+                          : () => context.push(test.route!))),
             const SizedBox(height: AppSpacing.sm)
           ]
         ]));

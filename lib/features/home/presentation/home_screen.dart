@@ -64,6 +64,17 @@ class HomeScreen extends ConsumerWidget {
                   label: Text(category))
           ]),
           const SizedBox(height: AppSpacing.lg),
+          const SectionHeader(title: 'Featured benchmarks'),
+          const SizedBox(height: AppSpacing.sm),
+          for (final test in model.featuredTests)
+            Card(
+              child: ListTile(
+                title: Text(test.name),
+                trailing: const Icon(Icons.arrow_forward),
+                onTap: () => context.push(test.route),
+              ),
+            ),
+          const SizedBox(height: AppSpacing.lg),
           SecondaryButton(
               label: 'Browse Tests', onPressed: () => context.go('/tests')),
         ]));

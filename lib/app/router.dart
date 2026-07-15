@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import '../core/widgets/app_scaffold.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/progress/presentation/progress_screen.dart';
+import '../features/reaction_time/presentation/reaction_time_screen.dart';
+import '../features/sequence_memory/presentation/sequence_memory_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/tests/presentation/tests_screen.dart';
 
@@ -27,5 +29,11 @@ final appRouter = GoRouter(
         ]),
       ],
     ),
+    GoRoute(
+        path: '/benchmark/reaction-time',
+        builder: (_, __) => const ReactionTimeScreen()),
+    GoRoute(
+        path: '/benchmark/sequence-memory',
+        builder: (_, __) => const SequenceMemoryScreen()),
   ],
 );

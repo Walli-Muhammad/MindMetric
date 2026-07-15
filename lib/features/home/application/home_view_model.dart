@@ -5,9 +5,16 @@ class HomeViewModel {
       {required this.greeting,
       required this.streak,
       required this.recent,
-      required this.categories});
+      required this.categories,
+      required this.featuredTests});
   final String greeting, streak, recent;
   final List<String> categories;
+  final List<HomeTestPreview> featuredTests;
+}
+
+class HomeTestPreview {
+  const HomeTestPreview({required this.name, required this.route});
+  final String name, route;
 }
 
 final homeViewModelProvider = Provider<HomeViewModel>((_) =>
@@ -15,4 +22,14 @@ final homeViewModelProvider = Provider<HomeViewModel>((_) =>
         greeting: 'Ready when you are',
         streak: '3 day streak',
         recent: 'No sessions yet',
-        categories: ['Speed', 'Focus', 'Memory']));
+        categories: [
+          'Speed',
+          'Focus',
+          'Memory'
+        ],
+        featuredTests: [
+          HomeTestPreview(
+              name: 'Reaction Time', route: '/benchmark/reaction-time'),
+          HomeTestPreview(
+              name: 'Sequence Memory', route: '/benchmark/sequence-memory'),
+        ]));
