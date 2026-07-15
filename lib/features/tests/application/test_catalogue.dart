@@ -45,7 +45,8 @@ final testCatalogueProvider = Provider<List<TestEntry>>((_) => const [
           duration: '2 min',
           difficulty: 2,
           category: 'Control',
-          icon: Icons.pan_tool),
+          icon: Icons.pan_tool,
+          route: '/benchmark/signal-control'),
       TestEntry(
           id: 'rule_switch',
           name: 'Rule Switch',
@@ -53,7 +54,8 @@ final testCatalogueProvider = Provider<List<TestEntry>>((_) => const [
           duration: '2 min',
           difficulty: 3,
           category: 'Focus',
-          icon: Icons.swap_horiz),
+          icon: Icons.swap_horiz,
+          route: '/benchmark/rule-switch'),
       TestEntry(
           id: 'time_sense',
           name: 'Time Sense',

@@ -4,7 +4,9 @@ import '../core/widgets/app_scaffold.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/progress/presentation/progress_screen.dart';
 import '../features/reaction_time/presentation/reaction_time_screen.dart';
+import '../features/rule_switch/presentation/rule_switch_screen.dart';
 import '../features/sequence_memory/presentation/sequence_memory_screen.dart';
+import '../features/signal_control/presentation/signal_control_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/tests/presentation/tests_screen.dart';
 
@@ -35,5 +37,11 @@ final appRouter = GoRouter(
     GoRoute(
         path: '/benchmark/sequence-memory',
         builder: (_, __) => const SequenceMemoryScreen()),
+    GoRoute(
+        path: '/benchmark/signal-control',
+        builder: (_, __) => const SignalControlScreen()),
+    GoRoute(
+        path: '/benchmark/rule-switch',
+        builder: (_, __) => const RuleSwitchScreen()),
   ],
 );

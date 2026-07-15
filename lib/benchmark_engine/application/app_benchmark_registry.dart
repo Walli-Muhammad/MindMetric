@@ -5,6 +5,8 @@ import 'benchmark_services.dart';
 abstract final class BenchmarkIds {
   static const reactionTime = 'reaction_time';
   static const sequenceMemory = 'sequence_memory';
+  static const signalControl = 'signal_control';
+  static const ruleSwitch = 'rule_switch';
 }
 
 const reactionTimeDefinition = BenchmarkDefinition(
@@ -44,6 +46,48 @@ const sequenceMemoryDefinition = BenchmarkDefinition(
   version: 1,
 );
 
+const signalControlDefinition = BenchmarkDefinition(
+  id: BenchmarkIds.signalControl,
+  name: 'Signal Control',
+  description: 'Respond to targets while withholding responses to distractors.',
+  category: 'Control',
+  instructions:
+      'Tap only labelled green circles. Ignore red circles, green squares, and every other signal. Shape and text always reinforce the colour cue.',
+  estimatedDuration: Duration(seconds: 40),
+  supportedMetrics: [
+    'hits',
+    'false_positives',
+    'misses',
+    'correct_rejections',
+    'median_response_ms',
+    'accuracy'
+  ],
+  minimumRecommendedAttempts: 30,
+  version: 1,
+);
+
+const ruleSwitchDefinition = BenchmarkDefinition(
+  id: BenchmarkIds.ruleSwitch,
+  name: 'Rule Switch',
+  description: 'Choose left or right as the active rule changes.',
+  category: 'Focus',
+  instructions:
+      'When SHAPE is active, circle means left and square means right. When COLOUR is active, blue means left and orange means right. The active rule is always labelled.',
+  estimatedDuration: Duration(seconds: 50),
+  supportedMetrics: [
+    'overall_accuracy',
+    'switch_accuracy',
+    'non_switch_accuracy',
+    'switch_cost_ms'
+  ],
+  minimumRecommendedAttempts: 40,
+  version: 1,
+);
+
 /// Registry available to catalogue and feature composition code.
-final appBenchmarkRegistry =
-    BenchmarkRegistry(const [reactionTimeDefinition, sequenceMemoryDefinition]);
+final appBenchmarkRegistry = BenchmarkRegistry(const [
+  reactionTimeDefinition,
+  sequenceMemoryDefinition,
+  signalControlDefinition,
+  ruleSwitchDefinition,
+]);
