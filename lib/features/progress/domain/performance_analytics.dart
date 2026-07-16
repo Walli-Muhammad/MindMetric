@@ -47,6 +47,8 @@ class BaselineCalculator {
     final valid = sessions
         .where((s) =>
             s.benchmarkId == benchmarkId &&
+            s.benchmarkVersion ==
+                appBenchmarkRegistry.findById(benchmarkId)?.version &&
             s.status == BenchmarkStatus.completed &&
             s.result?.validity == AttemptValidity.valid)
         .toList()
@@ -144,11 +146,6 @@ class VersionedPerformanceConfiguration {
         },
         BenchmarkIds.timeSense: {
           PerformanceDimension.timing: .8,
-          PerformanceDimension.consistency: .2
-        },
-        BenchmarkIds.rhythmRecall: {
-          PerformanceDimension.timing: .45,
-          PerformanceDimension.memory: .35,
           PerformanceDimension.consistency: .2
         },
       };

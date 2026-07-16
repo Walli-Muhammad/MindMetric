@@ -59,19 +59,10 @@ final testCatalogueProvider = Provider<List<TestEntry>>((_) => const [
       TestEntry(
           id: 'time_sense',
           name: 'Time Sense',
-          description: 'Estimate intervals without a visible clock.',
+          description: 'Hear a hidden interval and estimate its duration.',
           duration: '1 min',
           difficulty: 2,
           category: 'Timing',
           icon: Icons.timer,
           route: '/benchmark/time-sense'),
-      TestEntry(
-          id: 'rhythm_recall',
-          name: 'Rhythm Recall',
-          description: 'Reproduce a short rhythmic pattern.',
-          duration: '2 min',
-          difficulty: 2,
-          category: 'Timing',
-          icon: Icons.music_note,
-          route: '/benchmark/rhythm-recall'),
     ]);

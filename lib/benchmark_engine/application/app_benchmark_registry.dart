@@ -8,7 +8,6 @@ abstract final class BenchmarkIds {
   static const signalControl = 'signal_control';
   static const ruleSwitch = 'rule_switch';
   static const timeSense = 'time_sense';
-  static const rhythmRecall = 'rhythm_recall';
 }
 
 const reactionTimeDefinition = BenchmarkDefinition(
@@ -89,38 +88,19 @@ const ruleSwitchDefinition = BenchmarkDefinition(
 const timeSenseDefinition = BenchmarkDefinition(
     id: BenchmarkIds.timeSense,
     name: 'Time Sense',
-    description: 'Estimate and reproduce durations without a visible timer.',
+    description: 'Estimate the duration between two hidden beat cues.',
     category: 'Timing',
     instructions:
-        'Start a trial, then tap when you believe the requested duration has passed. No running countdown is shown.',
+        'Listen for a start beat and a stop beat, then enter how many seconds you believe passed. No running countdown is shown. Each interval is under 15 seconds.',
     estimatedDuration: Duration(minutes: 1),
     supportedMetrics: [
-      'mean_absolute_error_ms',
+      'mean_absolute_error_seconds',
       'mean_percentage_error',
-      'signed_error_ms',
-      'variability'
+      'signed_error_seconds',
+      'variability_seconds'
     ],
-    minimumRecommendedAttempts: 6,
-    version: 1);
-
-const rhythmRecallDefinition = BenchmarkDefinition(
-    id: BenchmarkIds.rhythmRecall,
-    name: 'Rhythm Recall',
-    description: 'Hear or feel a rhythm, then reproduce its relative timing.',
-    category: 'Timing',
-    instructions:
-        'Listen to each pattern. When playback ends, reproduce the rhythm by tapping. Relative intervals matter more than matching the original starting moment.',
-    estimatedDuration: Duration(minutes: 1),
-    supportedMetrics: [
-      'patterns_completed',
-      'interval_error',
-      'missing_beats',
-      'extra_beats',
-      'tempo_ratio',
-      'rhythm_accuracy'
-    ],
-    minimumRecommendedAttempts: 4,
-    version: 1);
+    minimumRecommendedAttempts: 3,
+    version: 2);
 
 /// Registry available to catalogue and feature composition code.
 final appBenchmarkRegistry = BenchmarkRegistry(const [
@@ -129,5 +109,4 @@ final appBenchmarkRegistry = BenchmarkRegistry(const [
   signalControlDefinition,
   ruleSwitchDefinition,
   timeSenseDefinition,
-  rhythmRecallDefinition,
 ]);

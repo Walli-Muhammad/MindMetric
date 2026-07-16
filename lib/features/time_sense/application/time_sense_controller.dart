@@ -10,9 +10,8 @@ import '../domain/time_sense_logic.dart';
 
 enum TimeSensePhase {
   instructions,
-  demonstration,
-  ready,
-  estimating,
+  playingInterval,
+  enterGuess,
   feedback,
   completed
 }
@@ -25,6 +24,7 @@ class TimeSenseState {
       this.trialNumber = 0,
       this.lastOutcome,
       this.result});
+
   final TimeSensePhase phase;
   final TimeSenseTrial? trial;
   final int trialNumber;
@@ -32,6 +32,7 @@ class TimeSenseState {
   final BenchmarkResult? result;
 }
 
+/// Runs hidden start/stop beat intervals using a monotonic clock.
 class TimeSenseController extends ChangeNotifier {
   TimeSenseController(
       {required this.clock,
@@ -46,6 +47,7 @@ class TimeSenseController extends ChangeNotifier {
       : _generator = TimeSenseGenerator(random),
         _scheduler = scheduler,
         _now = now ?? DateTime.now;
+
   final BenchmarkClock clock;
   final BenchmarkRepository repository;
   final BenchmarkSessionIdGenerator idGenerator;
@@ -59,7 +61,7 @@ class TimeSenseController extends ChangeNotifier {
   final List<TimeSenseOutcome> _outcomes = [];
   TrialTask? _task;
   int _index = 0;
-  Duration? _startedAt;
+  Duration? _beatStartedAt;
   late final BenchmarkSession _session = BenchmarkSession(
       sessionId: idGenerator.generate(),
       benchmarkId: BenchmarkIds.timeSense,
@@ -68,89 +70,89 @@ class TimeSenseController extends ChangeNotifier {
       status: BenchmarkStatus.active,
       seed: seed);
   TimeSenseState _state = const TimeSenseState();
+
   TimeSenseState get state => _state;
   List<TimeSenseOutcome> get outcomes => List.unmodifiable(_outcomes);
 
   Future<void> start() async {
     if (_state.phase != TimeSensePhase.instructions) return;
     await audio.initialize();
-    _prepare();
+    await _playNextInterval();
   }
 
-  void _prepare() {
+  Future<void> _playNextInterval() async {
     if (_index >= _trials.length) {
-      _finish();
+      await _finish();
       return;
     }
     final trial = _trials[_index];
-    if (trial.mode == TimeSenseMode.reproduce) {
-      _state = TimeSenseState(
-          phase: TimeSensePhase.demonstration,
-          trial: trial,
-          trialNumber: _index + 1);
-      notifyListeners();
-      _cue();
-      _task = _scheduler.schedule(trial.target, () {
-        _cue();
-        _state = TimeSenseState(
-            phase: TimeSensePhase.ready, trial: trial, trialNumber: _index + 1);
-        notifyListeners();
-      });
-    } else {
-      _state = TimeSenseState(
-          phase: TimeSensePhase.ready, trial: trial, trialNumber: _index + 1);
-      notifyListeners();
-    }
+    _state = TimeSenseState(
+        phase: TimeSensePhase.playingInterval,
+        trial: trial,
+        trialNumber: _index + 1);
+    notifyListeners();
+    await _cue();
+    _beatStartedAt = clock.elapsed;
+    _task = _scheduler.schedule(trial.target, _stopBeat);
   }
 
-  void beginEstimate() {
-    if (_state.phase != TimeSensePhase.ready) return;
-    _startedAt = clock.elapsed;
+  void _stopBeat() {
+    if (_state.phase != TimeSensePhase.playingInterval ||
+        _beatStartedAt == null) {
+      return;
+    }
+    final presented = clock.elapsed - _beatStartedAt!;
+    final trial = _state.trial!.withPresentedDuration(presented);
     _cue();
     _state = TimeSenseState(
-        phase: TimeSensePhase.estimating,
-        trial: _state.trial,
+        phase: TimeSensePhase.enterGuess,
+        trial: trial,
         trialNumber: _state.trialNumber);
     notifyListeners();
   }
 
-  bool tapEstimate() {
-    if (_state.phase != TimeSensePhase.estimating || _startedAt == null) {
+  /// Records a positive estimate no longer than thirty seconds.
+  bool submitGuess(Duration estimate) {
+    if (_state.phase != TimeSensePhase.enterGuess ||
+        estimate <= Duration.zero ||
+        estimate > const Duration(seconds: 30)) {
       return false;
     }
-    final estimated = clock.elapsed - _startedAt!;
-    final outcome = TimeSenseOutcome(
-        trial: _state.trial!,
-        estimated: estimated,
-        invalidReason: estimated < const Duration(milliseconds: 500)
-            ? 'immediate_tap'
-            : null);
+    final outcome = TimeSenseOutcome(trial: _state.trial!, estimated: estimate);
     _outcomes.add(outcome);
     _state = TimeSenseState(
         phase: TimeSensePhase.feedback,
-        trial: _state.trial,
+        trial: outcome.trial,
         trialNumber: _state.trialNumber,
         lastOutcome: outcome);
     notifyListeners();
     _index++;
-    _task = _scheduler.schedule(const Duration(milliseconds: 700), _prepare);
+    _task = _scheduler.schedule(
+        const Duration(milliseconds: 900), _playNextInterval);
     return true;
   }
 
+  /// Invalidates an interval or unanswered guess when the app is backgrounded.
   void handleLifecycleInterruption() {
-    if (_state.phase != TimeSensePhase.estimating) return;
+    if (_state.phase != TimeSensePhase.playingInterval &&
+        _state.phase != TimeSensePhase.enterGuess) {
+      return;
+    }
+    _task?.cancel();
+    final trial = _state.trial!;
     _outcomes.add(TimeSenseOutcome(
-        trial: _state.trial!,
+        trial: trial,
         estimated: Duration.zero,
         invalidReason: 'lifecycle_interruption'));
     _index++;
     _state = TimeSenseState(
         phase: TimeSensePhase.feedback,
-        trial: _state.trial,
+        trial: trial,
         trialNumber: _state.trialNumber,
         lastOutcome: _outcomes.last);
     notifyListeners();
-    _task = _scheduler.schedule(const Duration(milliseconds: 700), _prepare);
+    _task = _scheduler.schedule(
+        const Duration(milliseconds: 900), _playNextInterval);
   }
 
   Future<void> _cue() async {
@@ -168,39 +170,46 @@ class TimeSenseController extends ChangeNotifier {
             completedAt: _now(),
             rawEvents: [
               RawBenchmarkEvent(
-                  type: 'estimate',
+                  type: 'interval_estimate',
                   monotonicTimestamp: outcome.estimated,
                   payload: {
-                    'mode': outcome.trial.mode.name,
-                    'targetMs': outcome.trial.target.inMilliseconds
+                    'presentedMicros': outcome.trial.target.inMicroseconds,
+                    'estimatedMicros': outcome.estimated.inMicroseconds
                   })
             ],
             rawMetrics: [
               MetricValue(
-                  key: 'target_ms',
-                  displayName: 'Target',
-                  numericValue: outcome.trial.target.inMilliseconds.toDouble(),
-                  unit: 'ms'),
+                  key: 'presented_seconds',
+                  displayName: 'Presented interval',
+                  numericValue: outcome.trial.target.inMicroseconds / 1000000,
+                  unit: 's',
+                  precision: 2),
               MetricValue(
-                  key: 'estimated_ms',
-                  displayName: 'Estimate',
-                  numericValue: outcome.estimated.inMilliseconds.toDouble(),
-                  unit: 'ms'),
+                  key: 'estimated_seconds',
+                  displayName: 'Estimated interval',
+                  numericValue: outcome.estimated.inMicroseconds / 1000000,
+                  unit: 's',
+                  precision: 2),
               MetricValue(
-                  key: 'signed_error_ms',
+                  key: 'signed_error_seconds',
                   displayName: 'Signed error',
-                  numericValue: outcome.signedErrorMs,
-                  unit: 'ms'),
+                  numericValue: outcome.signedErrorMs / 1000,
+                  unit: 's',
+                  precision: 2),
               MetricValue(
-                  key: 'absolute_error_ms',
+                  key: 'absolute_error_seconds',
                   displayName: 'Absolute error',
-                  numericValue: outcome.absoluteErrorMs,
-                  unit: 'ms'),
+                  numericValue: outcome.absoluteErrorMs / 1000,
+                  unit: 's',
+                  lowerIsBetter: true,
+                  precision: 2),
               MetricValue(
                   key: 'percentage_error',
                   displayName: 'Percentage error',
                   numericValue: outcome.percentageError,
-                  unit: '%')
+                  unit: '%',
+                  lowerIsBetter: true,
+                  precision: 1)
             ],
             validity: outcome.invalidReason == null
                 ? AttemptValidity.valid

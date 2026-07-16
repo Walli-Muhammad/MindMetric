@@ -80,12 +80,26 @@ void main() {
     final c = controller(clock, scheduler, MemoryBenchmarkRepository());
     c.start();
     scheduler.fireNext();
+    c.markSignalPresented();
     clock.value += const Duration(milliseconds: 237);
     c.tap();
     c.tap();
     expect(c.attempts.length, 1);
     expect(c.attempts.single.rawMetrics.single.numericValue, 237);
     expect(c.state.validTrials, 1);
+  });
+
+  test('starts timing only after the response frame is presented', () {
+    final clock = TestClock();
+    final scheduler = TestReactionScheduler(clock);
+    final c = controller(clock, scheduler, MemoryBenchmarkRepository());
+    c.start();
+    scheduler.fireNext();
+    clock.value += const Duration(milliseconds: 180);
+    c.markSignalPresented();
+    clock.value += const Duration(milliseconds: 150);
+    c.tap();
+    expect(c.attempts.single.rawMetrics.single.numericValue, 150);
   });
 
   test('records false starts and lifecycle interruptions as invalid', () {
@@ -136,6 +150,7 @@ void main() {
     c.start();
     for (var i = 0; i < 5; i++) {
       scheduler.fireNext();
+      c.markSignalPresented();
       clock.value += const Duration(milliseconds: 200);
       c.tap();
       if (i < 4) scheduler.fireNext();

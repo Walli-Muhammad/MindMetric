@@ -149,6 +149,15 @@ class ReactionTimeController extends ChangeNotifier {
     }
   }
 
+  /// Anchors reaction timing to the frame where the response signal was shown.
+  ///
+  /// The presentation calls this after Flutter completes that frame, keeping
+  /// build and raster delay out of the player's measured reaction time.
+  void markSignalPresented() {
+    if (_state.phase != ReactionPhase.respond || _signalAt != null) return;
+    _signalAt = clock.elapsed;
+  }
+
   /// Safely invalidates the current trial after an app lifecycle interruption.
   void handleLifecycleInterruption() {
     if (_state.phase != ReactionPhase.waiting &&
@@ -184,7 +193,7 @@ class ReactionTimeController extends ChangeNotifier {
 
   void _showSignal() {
     if (_state.phase != ReactionPhase.waiting) return;
-    _signalAt = clock.elapsed;
+    _signalAt = null;
     _tapHandled = false;
     _state = ReactionTimeState(
         phase: ReactionPhase.respond,

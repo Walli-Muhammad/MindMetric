@@ -57,59 +57,71 @@ class TimeScheduler implements TrialScheduler {
 
 class FakeAudio implements AudioCueService {
   bool disposed = false;
+  int pulses = 0;
   @override
   Future<bool> initialize() async => true;
   @override
-  Future<void> pulse() async {}
+  Future<void> pulse() async => pulses++;
   @override
   Future<void> dispose() async => disposed = true;
 }
 
 TimeSenseController makeTimeController(TimeClock clock, TimeScheduler scheduler,
-        MemoryBenchmarkRepository repository) =>
+        MemoryBenchmarkRepository repository, {FakeAudio? audio}) =>
     TimeSenseController(
         clock: clock,
         random: RandomSeeded(7),
         repository: repository,
         idGenerator: TimeIds(),
-        audio: FakeAudio(),
+        audio: audio ?? FakeAudio(),
         haptics: const NoOpHapticsService(),
         seed: 7,
         scheduler: scheduler,
         now: () => DateTime.utc(2026));
 
 void main() {
-  const trial = TimeSenseTrial(
-      index: 0, target: Duration(seconds: 5), mode: TimeSenseMode.produce);
+  const trial = TimeSenseTrial(index: 0, target: Duration(milliseconds: 1354));
+
   test('calculates exact, early, late, and percentage errors', () {
     const exact =
-        TimeSenseOutcome(trial: trial, estimated: Duration(seconds: 5));
+        TimeSenseOutcome(trial: trial, estimated: Duration(milliseconds: 1354));
     const early =
-        TimeSenseOutcome(trial: trial, estimated: Duration(seconds: 4));
+        TimeSenseOutcome(trial: trial, estimated: Duration(milliseconds: 1254));
     const late =
-        TimeSenseOutcome(trial: trial, estimated: Duration(seconds: 6));
+        TimeSenseOutcome(trial: trial, estimated: Duration(milliseconds: 1454));
     expect(exact.absoluteErrorMs, 0);
-    expect(early.signedErrorMs, -1000);
-    expect(late.signedErrorMs, 1000);
-    expect(early.percentageError, 20);
+    expect(early.signedErrorMs, -100);
+    expect(late.signedErrorMs, 100);
+    expect(early.percentageError, closeTo(7.3855, .001));
+  });
+
+  test('generator is deterministic, centisecond-based, and below 15 seconds',
+      () {
+    final a = TimeSenseGenerator(RandomSeeded(2)).generate();
+    final b = TimeSenseGenerator(RandomSeeded(2)).generate();
+    expect(a.map((t) => t.target), b.map((t) => t.target));
+    expect(a.length, 3);
+    expect(
+        a.every((trial) =>
+            trial.target >= const Duration(seconds: 5) &&
+            trial.target < const Duration(seconds: 15) &&
+            trial.target.inMilliseconds % 10 == 0),
+        isTrue);
   });
 
   test('consistency rewards stable errors', () {
     final stable = [
-      for (var i = 0; i < 6; i++)
+      for (var i = 0; i < 3; i++)
         const TimeSenseOutcome(
-            trial: trial, estimated: Duration(milliseconds: 5500))
+            trial: trial, estimated: Duration(milliseconds: 1454))
     ];
     final variable = [
       const TimeSenseOutcome(
-          trial: trial, estimated: Duration(milliseconds: 5100)),
+          trial: trial, estimated: Duration(milliseconds: 1364)),
       const TimeSenseOutcome(
-          trial: trial, estimated: Duration(milliseconds: 7000)),
-      ...[
-        for (var i = 0; i < 4; i++)
-          const TimeSenseOutcome(
-              trial: trial, estimated: Duration(milliseconds: 5500))
-      ]
+          trial: trial, estimated: Duration(milliseconds: 2354)),
+      const TimeSenseOutcome(
+          trial: trial, estimated: Duration(milliseconds: 1454)),
     ];
     expect(
         const TimeSenseCalculator().calculate(stable).consistencyScore,
@@ -117,55 +129,53 @@ void main() {
             const TimeSenseCalculator().calculate(variable).consistencyScore));
   });
 
-  test('duration order is deterministic', () {
-    final a = TimeSenseGenerator(RandomSeeded(2)).generate();
-    final b = TimeSenseGenerator(RandomSeeded(2)).generate();
-    expect(a.map((t) => '${t.target.inSeconds}-${t.mode.name}'),
-        b.map((t) => '${t.target.inSeconds}-${t.mode.name}'));
+  test('plays start and stop beats before accepting a guess', () async {
+    final clock = TimeClock();
+    final scheduler = TimeScheduler(clock);
+    final audio = FakeAudio();
+    final controller = makeTimeController(
+        clock, scheduler, MemoryBenchmarkRepository(),
+        audio: audio);
+    await controller.start();
+    expect(controller.state.phase, TimeSensePhase.playingInterval);
+    expect(controller.submitGuess(const Duration(seconds: 10)), isFalse);
+    scheduler.fireNext();
+    expect(controller.state.phase, TimeSensePhase.enterGuess);
+    expect(audio.pulses, 2);
+    expect(controller.submitGuess(const Duration(milliseconds: 1296)), isTrue);
+    expect(controller.outcomes.single.estimated,
+        const Duration(milliseconds: 1296));
   });
 
-  test('immediate tap and lifecycle interruption invalidate trials', () async {
+  test('backgrounding invalidates the active interval', () async {
     final clock = TimeClock();
     final scheduler = TimeScheduler(clock);
     final controller =
         makeTimeController(clock, scheduler, MemoryBenchmarkRepository());
     await controller.start();
-    if (controller.state.phase == TimeSensePhase.demonstration) {
-      scheduler.fireNext();
-    }
-    controller.beginEstimate();
-    controller.tapEstimate();
-    expect(controller.outcomes.last.invalidReason, 'immediate_tap');
-    scheduler.fireNext();
-    if (controller.state.phase == TimeSensePhase.demonstration) {
-      scheduler.fireNext();
-    }
-    controller.beginEstimate();
     controller.handleLifecycleInterruption();
     expect(controller.outcomes.last.invalidReason, 'lifecycle_interruption');
   });
 
-  test('persists a complete six-trial session', () async {
+  test('persists a complete three-round session', () async {
     final clock = TimeClock();
     final scheduler = TimeScheduler(clock);
     final repository = MemoryBenchmarkRepository();
     final controller = makeTimeController(clock, scheduler, repository);
     await controller.start();
     while (controller.state.phase != TimeSensePhase.completed) {
-      if (controller.state.phase == TimeSensePhase.demonstration) {
+      if (controller.state.phase == TimeSensePhase.playingInterval) {
         scheduler.fireNext();
-      } else if (controller.state.phase == TimeSensePhase.ready) {
-        final target = controller.state.trial!.target;
-        controller.beginEstimate();
-        clock.value += target;
-        controller.tapEstimate();
+      } else if (controller.state.phase == TimeSensePhase.enterGuess) {
+        controller.submitGuess(controller.state.trial!.target);
       } else {
         scheduler.fireNext();
       }
       await Future<void>.delayed(Duration.zero);
     }
     final session = await repository.find('time-session');
-    expect(session?.attempts.length, 6);
+    expect(session?.attempts.length, 3);
     expect(session?.result?.validity, AttemptValidity.valid);
+    expect(session?.benchmarkVersion, 2);
   });
 }

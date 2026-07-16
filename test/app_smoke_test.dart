@@ -34,6 +34,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Sequence Memory'), findsOneWidget);
+    expect(find.text('Rhythm Recall'), findsNothing);
   });
 
   testWidgets('supports dark theme and increased text scale', (tester) async {

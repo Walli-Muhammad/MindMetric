@@ -19,9 +19,7 @@ class SequenceGenerator {
 
   int _next(List<int> current) {
     var tile = _random.nextInt(9);
-    if (current.length >= 2 &&
-        current[current.length - 1] == tile &&
-        current[current.length - 2] == tile) {
+    if (current.isNotEmpty && current.last == tile) {
       tile = (tile + 1 + _random.nextInt(8)) % 9;
     }
     return tile;
