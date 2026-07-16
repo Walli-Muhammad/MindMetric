@@ -22,6 +22,20 @@ void main() {
     }
   });
 
+  testWidgets('home shell fits a compact Android phone', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const BaselineApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ready when you are'), findsOneWidget);
+    expect(find.text('Start Daily Circuit'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('renders the test catalogue', (tester) async {
     await tester.pumpWidget(const BaselineApp());
     await tester.pumpAndSettle();
