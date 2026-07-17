@@ -111,11 +111,11 @@ class TimeSenseController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Records a positive estimate no longer than thirty seconds.
+  /// Records a positive estimate within the activity's fifteen-second range.
   bool submitGuess(Duration estimate) {
     if (_state.phase != TimeSensePhase.enterGuess ||
         estimate <= Duration.zero ||
-        estimate > const Duration(seconds: 30)) {
+        estimate >= const Duration(seconds: 15)) {
       return false;
     }
     final outcome = TimeSenseOutcome(trial: _state.trial!, estimated: estimate);

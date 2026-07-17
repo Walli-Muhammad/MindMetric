@@ -1,9 +1,11 @@
 import 'package:mindmetric/app/app.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mindmetric/app/router.dart';
+import 'package:mindmetric/features/tests/application/test_catalogue.dart';
 
 void main() {
   setUp(() {
@@ -49,6 +51,26 @@ void main() {
     );
     expect(find.text('Sequence Memory'), findsOneWidget);
     expect(find.text('Rhythm Recall'), findsNothing);
+  });
+
+  test('catalogue registers both new memory activities', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final catalogue = container.read(testCatalogueProvider);
+    expect(catalogue.map((entry) => entry.id),
+        containsAll(['number_memory', 'visual_memory']));
+    expect(catalogue.where((entry) => entry.category == 'Memory').length, 3);
+  });
+
+  testWidgets('opens both new memory activities', (tester) async {
+    appRouter.go('/benchmark/number-memory');
+    await tester.pumpWidget(const BaselineApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Hold the number in mind'), findsOneWidget);
+
+    appRouter.go('/benchmark/visual-memory');
+    await tester.pumpAndSettle();
+    expect(find.text('Remember the marked tiles'), findsOneWidget);
   });
 
   testWidgets('supports dark theme and increased text scale', (tester) async {

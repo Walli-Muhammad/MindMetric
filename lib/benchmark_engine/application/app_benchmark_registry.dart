@@ -5,6 +5,8 @@ import 'benchmark_services.dart';
 abstract final class BenchmarkIds {
   static const reactionTime = 'reaction_time';
   static const sequenceMemory = 'sequence_memory';
+  static const numberMemory = 'number_memory';
+  static const visualMemory = 'visual_memory';
   static const signalControl = 'signal_control';
   static const ruleSwitch = 'rule_switch';
   static const timeSense = 'time_sense';
@@ -42,6 +44,42 @@ const sequenceMemoryDefinition = BenchmarkDefinition(
     'correct_inputs',
     'first_error_position',
     'playback_speed_ms'
+  ],
+  minimumRecommendedAttempts: 1,
+  version: 1,
+);
+
+const numberMemoryDefinition = BenchmarkDefinition(
+  id: BenchmarkIds.numberMemory,
+  name: 'Number Memory',
+  description: 'Recall increasingly long numbers after a brief reveal.',
+  category: 'Memory',
+  instructions:
+      'Remember the number before it disappears, then enter every digit in order. Each correct round adds one digit. The first incorrect answer ends the session.',
+  estimatedDuration: Duration(minutes: 2),
+  supportedMetrics: [
+    'highest_level',
+    'correct_rounds',
+    'total_digits',
+    'session_duration_ms',
+  ],
+  minimumRecommendedAttempts: 1,
+  version: 1,
+);
+
+const visualMemoryDefinition = BenchmarkDefinition(
+  id: BenchmarkIds.visualMemory,
+  name: 'Visual Memory',
+  description: 'Recall briefly marked tiles on progressively larger boards.',
+  category: 'Memory',
+  instructions:
+      'Watch the marked tiles, then select every marked position after they hide. Incorrect tiles cost one of three lives. Boards grow as levels increase.',
+  estimatedDuration: Duration(minutes: 2),
+  supportedMetrics: [
+    'highest_level',
+    'correct_tiles',
+    'mistakes',
+    'session_duration_ms',
   ],
   minimumRecommendedAttempts: 1,
   version: 1,
@@ -106,6 +144,8 @@ const timeSenseDefinition = BenchmarkDefinition(
 final appBenchmarkRegistry = BenchmarkRegistry(const [
   reactionTimeDefinition,
   sequenceMemoryDefinition,
+  numberMemoryDefinition,
+  visualMemoryDefinition,
   signalControlDefinition,
   ruleSwitchDefinition,
   timeSenseDefinition,

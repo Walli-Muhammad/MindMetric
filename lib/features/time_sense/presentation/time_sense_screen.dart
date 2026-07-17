@@ -149,7 +149,7 @@ class _TimeSenseScreenState extends State<TimeSenseScreen>
                     decoration: InputDecoration(
                         labelText: 'Your estimate',
                         suffixText: 'seconds',
-                        hintText: '12.96',
+                        hintText: 'Enter your estimate',
                         errorText: _inputError),
                     onSubmitted: (_) => _submitGuess())),
             const SizedBox(height: 20),
@@ -159,8 +159,8 @@ class _TimeSenseScreenState extends State<TimeSenseScreen>
 
   void _submitGuess() {
     final seconds = double.tryParse(_guessController.text.replaceAll(',', '.'));
-    if (seconds == null || !seconds.isFinite || seconds <= 0 || seconds > 30) {
-      setState(() => _inputError = 'Enter a value between 0.01 and 30.00');
+    if (seconds == null || !seconds.isFinite || seconds <= 0 || seconds >= 15) {
+      setState(() => _inputError = 'Enter a value between 0.01 and 14.99');
       return;
     }
     final accepted = _controller!.submitGuess(Duration(

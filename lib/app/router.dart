@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/widgets/app_scaffold.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/number_memory/presentation/number_memory_screen.dart';
 import '../features/daily_circuit/presentation/daily_circuit_screen.dart';
 import '../features/progress/presentation/progress_screen.dart';
 import '../features/progress/presentation/benchmark_detail_screen.dart';
@@ -12,6 +13,7 @@ import '../features/rule_switch/presentation/rule_switch_screen.dart';
 import '../features/sequence_memory/presentation/sequence_memory_screen.dart';
 import '../features/signal_control/presentation/signal_control_screen.dart';
 import '../features/time_sense/presentation/time_sense_screen.dart';
+import '../features/visual_memory/presentation/visual_memory_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/tests/presentation/tests_screen.dart';
 
@@ -57,6 +59,12 @@ final appRouter = GoRouter(
     GoRoute(
         path: '/benchmark/sequence-memory',
         builder: (_, __) => const SequenceMemoryScreen()),
+    GoRoute(
+        path: '/benchmark/number-memory',
+        builder: (_, __) => const NumberMemoryScreen()),
+    GoRoute(
+        path: '/benchmark/visual-memory',
+        builder: (_, __) => const VisualMemoryScreen()),
     GoRoute(
         path: '/benchmark/signal-control',
         builder: (_, __) => const SignalControlScreen()),

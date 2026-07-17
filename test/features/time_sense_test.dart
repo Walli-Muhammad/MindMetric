@@ -142,6 +142,7 @@ void main() {
     scheduler.fireNext();
     expect(controller.state.phase, TimeSensePhase.enterGuess);
     expect(audio.pulses, 2);
+    expect(controller.submitGuess(const Duration(seconds: 15)), isFalse);
     expect(controller.submitGuess(const Duration(milliseconds: 1296)), isTrue);
     expect(controller.outcomes.single.estimated,
         const Duration(milliseconds: 1296));
