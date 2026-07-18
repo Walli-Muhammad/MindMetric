@@ -12,7 +12,6 @@ class TestsScreen extends ConsumerWidget {
   static const _categories = [
     ('Speed', Icons.flash_on_rounded, AppColors.coral),
     ('Focus', Icons.center_focus_strong_rounded, AppColors.blue),
-    ('Control', Icons.ads_click_rounded, AppColors.teal),
     ('Memory', Icons.grid_view_rounded, AppColors.amber),
     ('Timing', Icons.timer_rounded, AppColors.blue),
   ];

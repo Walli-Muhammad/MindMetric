@@ -7,8 +7,8 @@ abstract final class BenchmarkIds {
   static const sequenceMemory = 'sequence_memory';
   static const numberMemory = 'number_memory';
   static const visualMemory = 'visual_memory';
-  static const signalControl = 'signal_control';
-  static const ruleSwitch = 'rule_switch';
+  static const verbalMemory = 'verbal_memory';
+  static const chimpTest = 'chimp_test';
   static const timeSense = 'time_sense';
 }
 
@@ -85,41 +85,39 @@ const visualMemoryDefinition = BenchmarkDefinition(
   version: 1,
 );
 
-const signalControlDefinition = BenchmarkDefinition(
-  id: BenchmarkIds.signalControl,
-  name: 'Signal Control',
-  description: 'Respond to targets while withholding responses to distractors.',
-  category: 'Control',
+const verbalMemoryDefinition = BenchmarkDefinition(
+  id: BenchmarkIds.verbalMemory,
+  name: 'Verbal Memory',
+  description: 'Decide whether each word appeared earlier in the session.',
+  category: 'Memory',
   instructions:
-      'Tap only labelled green circles. Ignore red circles, green squares, and every other signal. Shape and text always reinforce the colour cue.',
-  estimatedDuration: Duration(seconds: 40),
+      'Classify each word as Seen before or First time. Correct decisions increase your score. Three mistakes end the session.',
+  estimatedDuration: Duration(minutes: 1),
   supportedMetrics: [
-    'hits',
-    'false_positives',
-    'misses',
-    'correct_rejections',
-    'median_response_ms',
-    'accuracy'
+    'correct_decisions',
+    'accuracy',
+    'unique_words',
+    'mistakes',
   ],
-  minimumRecommendedAttempts: 30,
+  minimumRecommendedAttempts: 1,
   version: 1,
 );
 
-const ruleSwitchDefinition = BenchmarkDefinition(
-  id: BenchmarkIds.ruleSwitch,
-  name: 'Rule Switch',
-  description: 'Choose left or right as the active rule changes.',
+const chimpTestDefinition = BenchmarkDefinition(
+  id: BenchmarkIds.chimpTest,
+  name: 'Chimp Test',
+  description: 'Recall numbered tile positions and clear them in order.',
   category: 'Focus',
   instructions:
-      'When SHAPE is active, circle means left and square means right. When COLOUR is active, blue means left and orange means right. The active rule is always labelled.',
-  estimatedDuration: Duration(seconds: 50),
+      'Study the numbered positions, then tap 1 to hide the remaining labels. Clear every tile in numerical order. Successful boards add one number and mistakes cost a life.',
+  estimatedDuration: Duration(minutes: 2),
   supportedMetrics: [
-    'overall_accuracy',
-    'switch_accuracy',
-    'non_switch_accuracy',
-    'switch_cost_ms'
+    'highest_span',
+    'boards_completed',
+    'correct_taps',
+    'mistakes',
   ],
-  minimumRecommendedAttempts: 40,
+  minimumRecommendedAttempts: 1,
   version: 1,
 );
 
@@ -146,7 +144,7 @@ final appBenchmarkRegistry = BenchmarkRegistry(const [
   sequenceMemoryDefinition,
   numberMemoryDefinition,
   visualMemoryDefinition,
-  signalControlDefinition,
-  ruleSwitchDefinition,
+  verbalMemoryDefinition,
+  chimpTestDefinition,
   timeSenseDefinition,
 ]);

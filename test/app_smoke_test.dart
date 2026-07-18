@@ -53,13 +53,19 @@ void main() {
     expect(find.text('Rhythm Recall'), findsNothing);
   });
 
-  test('catalogue registers both new memory activities', () {
+  test('catalogue contains the active lineup and excludes removed activities',
+      () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final catalogue = container.read(testCatalogueProvider);
-    expect(catalogue.map((entry) => entry.id),
-        containsAll(['number_memory', 'visual_memory']));
-    expect(catalogue.where((entry) => entry.category == 'Memory').length, 3);
+    expect(
+        catalogue.map((entry) => entry.id),
+        containsAll(
+            ['number_memory', 'visual_memory', 'verbal_memory', 'chimp_test']));
+    expect(
+        catalogue.map((entry) => entry.id), isNot(contains('signal_control')));
+    expect(catalogue.map((entry) => entry.id), isNot(contains('rule_switch')));
+    expect(catalogue.where((entry) => entry.category == 'Memory').length, 4);
   });
 
   testWidgets('opens both new memory activities', (tester) async {
@@ -71,6 +77,17 @@ void main() {
     appRouter.go('/benchmark/visual-memory');
     await tester.pumpAndSettle();
     expect(find.text('Remember the marked tiles'), findsOneWidget);
+  });
+
+  testWidgets('opens Verbal Memory and Chimp Test', (tester) async {
+    appRouter.go('/benchmark/verbal-memory');
+    await tester.pumpWidget(const BaselineApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Have you seen this word?'), findsOneWidget);
+
+    appRouter.go('/benchmark/chimp-test');
+    await tester.pumpAndSettle();
+    expect(find.text('Remember where the numbers are'), findsOneWidget);
   });
 
   testWidgets('supports dark theme and increased text scale', (tester) async {

@@ -112,10 +112,12 @@ void main() {
     await controller.initialize();
     expect(controller.state.circuit!.benchmarkIds,
         isNot(contains('rhythm_recall')));
+    expect(controller.state.circuit!.benchmarkIds,
+        isNot(contains('signal_control')));
     expect(controller.state.circuit!.benchmarkIds.length, 4);
     expect(controller.state.circuit!.completedBenchmarkIds,
         contains('reaction_time'));
-    expect(controller.state.circuit!.generatorVersion, 2);
+    expect(controller.state.circuit!.generatorVersion, 3);
   });
 
   test('resume preserves progress and interrupted activity does not advance',

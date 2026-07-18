@@ -19,13 +19,15 @@ abstract interface class CircuitSessionRepository {
 
 /// Versioned deterministic UTC circuit generator.
 class DailyCircuitGenerator {
-  const DailyCircuitGenerator({this.version = 2});
+  const DailyCircuitGenerator({this.version = 3});
   final int version;
   static const availableIds = [
     BenchmarkIds.reactionTime,
     BenchmarkIds.sequenceMemory,
-    BenchmarkIds.signalControl,
-    BenchmarkIds.ruleSwitch,
+    BenchmarkIds.numberMemory,
+    BenchmarkIds.visualMemory,
+    BenchmarkIds.verbalMemory,
+    BenchmarkIds.chimpTest,
     BenchmarkIds.timeSense
   ];
 
@@ -180,11 +182,18 @@ String recentBaselineMessage(double currentAverage, List<double> recentScores) {
 String benchmarkCategory(String id) => switch (id) {
       BenchmarkIds.reactionTime => 'Speed',
       BenchmarkIds.sequenceMemory => 'Memory',
-      BenchmarkIds.signalControl => 'Control',
-      BenchmarkIds.ruleSwitch => 'Focus',
+      BenchmarkIds.numberMemory => 'Memory',
+      BenchmarkIds.visualMemory => 'Memory',
+      BenchmarkIds.verbalMemory => 'Memory',
+      BenchmarkIds.chimpTest => 'Focus',
       BenchmarkIds.timeSense => 'Timing',
       _ => 'General'
     };
 String benchmarkName(String id) =>
-    appBenchmarkRegistry.findById(id)?.name ?? id;
+    appBenchmarkRegistry.findById(id)?.name ??
+    switch (id) {
+      'signal_control' => 'Signal Control',
+      'rule_switch' => 'Rule Switch',
+      _ => id,
+    };
 String benchmarkRoute(String id) => '/benchmark/${id.replaceAll('_', '-')}';

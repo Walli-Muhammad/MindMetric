@@ -123,7 +123,7 @@ class DimensionScore {
 }
 
 class VersionedPerformanceConfiguration {
-  const VersionedPerformanceConfiguration({this.version = 1});
+  const VersionedPerformanceConfiguration({this.version = 2});
   final int version;
   Map<String, Map<PerformanceDimension, double>> get weights => const {
         BenchmarkIds.reactionTime: {
@@ -134,15 +134,23 @@ class VersionedPerformanceConfiguration {
           PerformanceDimension.memory: .85,
           PerformanceDimension.consistency: .15
         },
-        BenchmarkIds.signalControl: {
-          PerformanceDimension.control: .6,
-          PerformanceDimension.focus: .25,
-          PerformanceDimension.consistency: .15
+        BenchmarkIds.numberMemory: {
+          PerformanceDimension.memory: .9,
+          PerformanceDimension.consistency: .1
         },
-        BenchmarkIds.ruleSwitch: {
-          PerformanceDimension.focus: .65,
-          PerformanceDimension.control: .2,
-          PerformanceDimension.speed: .15
+        BenchmarkIds.visualMemory: {
+          PerformanceDimension.memory: .75,
+          PerformanceDimension.focus: .15,
+          PerformanceDimension.consistency: .1
+        },
+        BenchmarkIds.verbalMemory: {
+          PerformanceDimension.memory: .8,
+          PerformanceDimension.consistency: .2
+        },
+        BenchmarkIds.chimpTest: {
+          PerformanceDimension.focus: .55,
+          PerformanceDimension.memory: .35,
+          PerformanceDimension.consistency: .1
         },
         BenchmarkIds.timeSense: {
           PerformanceDimension.timing: .8,
