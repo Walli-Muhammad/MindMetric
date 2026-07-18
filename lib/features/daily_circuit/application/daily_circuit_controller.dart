@@ -42,6 +42,10 @@ class DailyCircuitController extends ChangeNotifier {
       if (circuit == null) {
         circuit = generated;
         await repository.saveDailyCircuit(circuit);
+      } else if (circuit.status != 'completed' &&
+          circuit.benchmarkIds.any((id) => !generator.supports(id))) {
+        circuit = generator.migrateActive(circuit, generated);
+        await repository.saveDailyCircuit(circuit);
       }
       CircuitSummary? summary;
       if (circuit.aggregateSummary != null) {

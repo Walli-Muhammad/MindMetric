@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
@@ -9,6 +10,7 @@ abstract interface class AudioCueService {
   Future<void> dispose();
 }
 
+/// Plays a short, self-contained WAV cue without requiring a bundled asset.
 class AudioplayersCueService implements AudioCueService {
   final AudioPlayer _player = AudioPlayer();
   bool _ready = false;
@@ -27,16 +29,18 @@ class AudioplayersCueService implements AudioCueService {
   Future<void> pulse() async {
     if (!_ready) return;
     try {
-      await _player.play(BytesSource(_clickWav));
+      await _player.stop();
+      await _player.play(BytesSource(_beepWav), volume: 1);
     } catch (_) {}
   }
 
   @override
   Future<void> dispose() => _player.dispose();
 
-  static final Uint8List _clickWav = _buildClick();
-  static Uint8List _buildClick() {
-    const sampleRate = 8000, samples = 320;
+  static final Uint8List _beepWav = _buildBeep();
+  static Uint8List _buildBeep() {
+    const sampleRate = 44100;
+    const samples = 6615; // 150 ms: audible without delaying gameplay.
     final data = ByteData(44 + samples * 2);
     void text(int offset, String value) {
       for (var i = 0; i < value.length; i++) {
@@ -58,22 +62,18 @@ class AudioplayersCueService implements AudioCueService {
     text(36, 'data');
     data.setUint32(40, samples * 2, Endian.little);
     for (var i = 0; i < samples; i++) {
-      final phase = (i * 1100 * 6.283185307179586 / sampleRate);
-      final envelope = 1 - i / samples;
-      data.setInt16(
-          44 + i * 2, (12000 * envelope * _sin(phase)).round(), Endian.little);
+      final phase = i * 880 * 2 * math.pi / sampleRate;
+      final attack = math.min(1.0, i / 220);
+      final release = math.min(1.0, (samples - i) / 880);
+      final envelope = math.min(attack, release);
+      data.setInt16(44 + i * 2, (22000 * envelope * math.sin(phase)).round(),
+          Endian.little);
     }
     return data.buffer.asUint8List();
   }
-
-  static double _sin(double x) {
-    var value = x % (2 * 3.141592653589793);
-    if (value > 3.141592653589793) value -= 2 * 3.141592653589793;
-    final x2 = value * value;
-    return value * (1 - x2 / 6 + x2 * x2 / 120 - x2 * x2 * x2 / 5040);
-  }
 }
 
+/// Silent fallback used when sound is disabled or unavailable.
 class NoOpAudioCueService implements AudioCueService {
   const NoOpAudioCueService();
   @override

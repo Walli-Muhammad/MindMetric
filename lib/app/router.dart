@@ -2,17 +2,18 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/widgets/app_scaffold.dart';
+import '../features/chimp_test/presentation/chimp_test_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/number_memory/presentation/number_memory_screen.dart';
 import '../features/daily_circuit/presentation/daily_circuit_screen.dart';
 import '../features/progress/presentation/progress_screen.dart';
 import '../features/progress/presentation/benchmark_detail_screen.dart';
 import '../features/reaction_time/presentation/reaction_time_screen.dart';
-import '../features/rule_switch/presentation/rule_switch_screen.dart';
-import '../features/rhythm_recall/presentation/rhythm_recall_screen.dart';
 import '../features/sequence_memory/presentation/sequence_memory_screen.dart';
-import '../features/signal_control/presentation/signal_control_screen.dart';
 import '../features/time_sense/presentation/time_sense_screen.dart';
+import '../features/visual_memory/presentation/visual_memory_screen.dart';
+import '../features/verbal_memory/presentation/verbal_memory_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/tests/presentation/tests_screen.dart';
 
@@ -59,16 +60,19 @@ final appRouter = GoRouter(
         path: '/benchmark/sequence-memory',
         builder: (_, __) => const SequenceMemoryScreen()),
     GoRoute(
-        path: '/benchmark/signal-control',
-        builder: (_, __) => const SignalControlScreen()),
+        path: '/benchmark/number-memory',
+        builder: (_, __) => const NumberMemoryScreen()),
     GoRoute(
-        path: '/benchmark/rule-switch',
-        builder: (_, __) => const RuleSwitchScreen()),
+        path: '/benchmark/visual-memory',
+        builder: (_, __) => const VisualMemoryScreen()),
+    GoRoute(
+        path: '/benchmark/verbal-memory',
+        builder: (_, __) => const VerbalMemoryScreen()),
+    GoRoute(
+        path: '/benchmark/chimp-test',
+        builder: (_, __) => const ChimpTestScreen()),
     GoRoute(
         path: '/benchmark/time-sense',
         builder: (_, __) => const TimeSenseScreen()),
-    GoRoute(
-        path: '/benchmark/rhythm-recall',
-        builder: (_, __) => const RhythmRecallScreen()),
   ],
 );

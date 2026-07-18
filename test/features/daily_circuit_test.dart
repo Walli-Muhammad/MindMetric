@@ -88,6 +88,38 @@ void main() {
     expect(offsetSame.utcDateKey, '2026-07-16');
   });
 
+  test('migrates removed activities out of an active circuit', () async {
+    final repository = MemoryCircuitRepository();
+    await repository.saveDailyCircuit(const DailyCircuit(
+        circuitId: 'daily-v1-2026-07-15',
+        utcDateKey: '2026-07-15',
+        benchmarkIds: [
+          'rhythm_recall',
+          'reaction_time',
+          'sequence_memory',
+          'signal_control'
+        ],
+        status: 'in_progress',
+        completionPercentage: .25,
+        generatorVersion: 1,
+        completedBenchmarkIds: ['reaction_time'],
+        activitySessionIds: {'reaction_time': 'session-one'}));
+    final controller = DailyCircuitController(
+        repository: repository,
+        sessionRepository: MemoryCircuitSessions(),
+        streakStore: MemoryStreakStore(),
+        now: () => DateTime.utc(2026, 7, 15));
+    await controller.initialize();
+    expect(controller.state.circuit!.benchmarkIds,
+        isNot(contains('rhythm_recall')));
+    expect(controller.state.circuit!.benchmarkIds,
+        isNot(contains('signal_control')));
+    expect(controller.state.circuit!.benchmarkIds.length, 4);
+    expect(controller.state.circuit!.completedBenchmarkIds,
+        contains('reaction_time'));
+    expect(controller.state.circuit!.generatorVersion, 3);
+  });
+
   test('resume preserves progress and interrupted activity does not advance',
       () async {
     final repository = MemoryCircuitRepository();

@@ -9,27 +9,31 @@ class AppScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: navigationShell,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: navigationShell.goBranch,
-          destinations: const [
-            NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: 'Home'),
-            NavigationDestination(
-                icon: Icon(Icons.bolt_outlined),
-                selectedIcon: Icon(Icons.bolt),
-                label: 'Tests'),
-            NavigationDestination(
-                icon: Icon(Icons.insights_outlined),
-                selectedIcon: Icon(Icons.insights),
-                label: 'Progress'),
-            NavigationDestination(
-                icon: Icon(Icons.tune_outlined),
-                selectedIcon: Icon(Icons.tune),
-                label: 'Settings'),
-          ],
+        bottomNavigationBar: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+          child: Material(
+            elevation: 8,
+            shadowColor:
+                Theme.of(context).colorScheme.shadow.withValues(alpha: .18),
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(24),
+            clipBehavior: Clip.antiAlias,
+            child: NavigationBar(
+              selectedIndex: navigationShell.currentIndex,
+              onDestinationSelected: navigationShell.goBranch,
+              destinations: const [
+                NavigationDestination(
+                    icon: Icon(Icons.home_rounded), label: 'Home'),
+                NavigationDestination(
+                    icon: Icon(Icons.bolt_rounded), label: 'Tests'),
+                NavigationDestination(
+                    icon: Icon(Icons.trending_up_rounded), label: 'Progress'),
+                NavigationDestination(
+                    icon: Icon(Icons.tune_rounded), label: 'Settings'),
+              ],
+            ),
+          ),
         ),
       );
 }

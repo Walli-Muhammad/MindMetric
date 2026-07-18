@@ -32,4 +32,11 @@ final homeViewModelProvider = Provider<HomeViewModel>((_) =>
               name: 'Reaction Time', route: '/benchmark/reaction-time'),
           HomeTestPreview(
               name: 'Sequence Memory', route: '/benchmark/sequence-memory'),
+          HomeTestPreview(
+              name: 'Number Memory', route: '/benchmark/number-memory'),
+          HomeTestPreview(
+              name: 'Visual Memory', route: '/benchmark/visual-memory'),
+          HomeTestPreview(
+              name: 'Verbal Memory', route: '/benchmark/verbal-memory'),
+          HomeTestPreview(name: 'Chimp Test', route: '/benchmark/chimp-test'),
         ]));

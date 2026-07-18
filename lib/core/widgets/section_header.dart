@@ -12,7 +12,7 @@ class SectionHeader extends StatelessWidget {
             style: Theme.of(context)
                 .textTheme
                 .titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700)),
+                ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.3)),
         if (action != null)
           Text(action!, style: Theme.of(context).textTheme.labelLarge)
       ]);

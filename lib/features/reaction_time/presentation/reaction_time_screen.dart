@@ -16,6 +16,7 @@ class _ReactionTimeScreenState extends State<ReactionTimeScreen>
     with WidgetsBindingObserver {
   late final SqliteBenchmarkRepository _repository;
   late final ReactionTimeController _controller;
+  bool _signalFrameScheduled = false;
   @override
   void initState() {
     super.initState();
@@ -54,6 +55,14 @@ class _ReactionTimeScreenState extends State<ReactionTimeScreen>
   @override
   Widget build(BuildContext context) {
     final state = _controller.state;
+    if (state.phase == ReactionPhase.respond && !_signalFrameScheduled) {
+      _signalFrameScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _controller.markSignalPresented();
+      });
+    } else if (state.phase != ReactionPhase.respond) {
+      _signalFrameScheduled = false;
+    }
     return Scaffold(
         appBar: AppBar(title: const Text('Reaction Time')),
         body: SafeArea(
@@ -62,13 +71,13 @@ class _ReactionTimeScreenState extends State<ReactionTimeScreen>
                 button: true,
                 child: InkWell(
                     onTap: _controller.tap,
-                    child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
+                    child: ColoredBox(
                         color: state.phase == ReactionPhase.respond
                             ? Theme.of(context).colorScheme.primaryContainer
                             : Theme.of(context).colorScheme.surface,
-                        padding: const EdgeInsets.all(24),
-                        child: Center(child: _content(state)))))));
+                        child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Center(child: _content(state))))))));
   }
 
   Widget _content(ReactionTimeState state) => switch (state.phase) {

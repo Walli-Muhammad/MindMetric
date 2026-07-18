@@ -19,16 +19,43 @@ abstract interface class CircuitSessionRepository {
 
 /// Versioned deterministic UTC circuit generator.
 class DailyCircuitGenerator {
-  const DailyCircuitGenerator({this.version = 1});
+  const DailyCircuitGenerator({this.version = 3});
   final int version;
   static const availableIds = [
     BenchmarkIds.reactionTime,
     BenchmarkIds.sequenceMemory,
-    BenchmarkIds.signalControl,
-    BenchmarkIds.ruleSwitch,
-    BenchmarkIds.timeSense,
-    BenchmarkIds.rhythmRecall
+    BenchmarkIds.numberMemory,
+    BenchmarkIds.visualMemory,
+    BenchmarkIds.verbalMemory,
+    BenchmarkIds.chimpTest,
+    BenchmarkIds.timeSense
   ];
+
+  bool supports(String benchmarkId) => availableIds.contains(benchmarkId);
+
+  /// Replaces removed activities while preserving supported completed work.
+  DailyCircuit migrateActive(DailyCircuit existing, DailyCircuit generated) {
+    final ids = existing.benchmarkIds.where(supports).take(4).toList();
+    for (final id in generated.benchmarkIds) {
+      if (ids.length == 4) break;
+      if (!ids.contains(id)) ids.add(id);
+    }
+    final completed =
+        existing.completedBenchmarkIds.where((id) => ids.contains(id)).toList();
+    final sessions = Map<String, String>.fromEntries(existing
+        .activitySessionIds.entries
+        .where((entry) => completed.contains(entry.key)));
+    return DailyCircuit(
+        circuitId: generated.circuitId,
+        utcDateKey: generated.utcDateKey,
+        benchmarkIds: List.unmodifiable(ids),
+        status: completed.isEmpty ? 'not_started' : 'in_progress',
+        completionPercentage: completed.length / ids.length,
+        generatorVersion: version,
+        completedBenchmarkIds: List.unmodifiable(completed),
+        activitySessionIds: Map.unmodifiable(sessions),
+        context: existing.context);
+  }
 
   DailyCircuit generate(DateTime instant) {
     final utc = instant.toUtc();
@@ -155,11 +182,18 @@ String recentBaselineMessage(double currentAverage, List<double> recentScores) {
 String benchmarkCategory(String id) => switch (id) {
       BenchmarkIds.reactionTime => 'Speed',
       BenchmarkIds.sequenceMemory => 'Memory',
-      BenchmarkIds.signalControl => 'Control',
-      BenchmarkIds.ruleSwitch => 'Focus',
-      BenchmarkIds.timeSense || BenchmarkIds.rhythmRecall => 'Timing',
+      BenchmarkIds.numberMemory => 'Memory',
+      BenchmarkIds.visualMemory => 'Memory',
+      BenchmarkIds.verbalMemory => 'Memory',
+      BenchmarkIds.chimpTest => 'Focus',
+      BenchmarkIds.timeSense => 'Timing',
       _ => 'General'
     };
 String benchmarkName(String id) =>
-    appBenchmarkRegistry.findById(id)?.name ?? id;
+    appBenchmarkRegistry.findById(id)?.name ??
+    switch (id) {
+      'signal_control' => 'Signal Control',
+      'rule_switch' => 'Rule Switch',
+      _ => id,
+    };
 String benchmarkRoute(String id) => '/benchmark/${id.replaceAll('_', '-')}';

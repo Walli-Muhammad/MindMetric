@@ -72,7 +72,21 @@ void finishPlayback(
 }
 
 void main() {
-  test('sequence generation is deterministic and avoids triple repeats', () {
+  test('supports progression through level 30 by default', () {
+    final clock = SequenceClock();
+    final controller = SequenceMemoryController(
+        clock: clock,
+        random: RandomSeeded(19),
+        repository: MemoryBenchmarkRepository(),
+        idGenerator: SequenceIds(),
+        haptics: const NoOpHapticsService(),
+        seed: 19,
+        scheduler: TestSequenceScheduler(clock),
+        now: () => DateTime.utc(2026));
+    expect(controller.maxLevel, 30);
+  });
+
+  test('sequence generation is deterministic and avoids adjacent repeats', () {
     final a = SequenceGenerator(RandomSeeded(3));
     final b = SequenceGenerator(RandomSeeded(3));
     var one = a.initial();
@@ -82,14 +96,12 @@ void main() {
       two = b.extend(two);
     }
     expect(one, two);
-    for (var i = 2; i < one.length; i++) {
-      expect(one[i] == one[i - 1] && one[i] == one[i - 2], isFalse);
+    for (var i = 1; i < one.length; i++) {
+      expect(one[i], isNot(one[i - 1]));
     }
   });
 
-  test(
-      'locks playback input, progresses level, and ignores rapid duplicate taps',
-      () {
+  test('locks playback input and accepts fast legitimate sequence taps', () {
     final clock = SequenceClock();
     final scheduler = TestSequenceScheduler(clock);
     final c = makeController(clock, scheduler, MemoryBenchmarkRepository());
@@ -98,8 +110,6 @@ void main() {
     finishPlayback(c, scheduler);
     final first = c.sequence[0];
     expect(c.tapTile(first), isTrue);
-    expect(c.tapTile(first), isFalse);
-    clock.value += const Duration(milliseconds: 60);
     expect(c.tapTile(c.sequence[1]), isTrue);
     expect(c.state.highestCompletedLevel, 1);
     scheduler.fireNext();

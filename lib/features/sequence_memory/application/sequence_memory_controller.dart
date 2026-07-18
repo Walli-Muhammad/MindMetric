@@ -59,7 +59,7 @@ class SequenceMemoryController extends ChangeNotifier {
       required this.haptics,
       required this.seed,
       this.reducedMotion = false,
-      this.maxLevel = 12,
+      this.maxLevel = 30,
       SequenceScheduler scheduler = const TimerSequenceScheduler(),
       DateTime Function()? now})
       : _generator = SequenceGenerator(random),
@@ -77,7 +77,6 @@ class SequenceMemoryController extends ChangeNotifier {
   SequenceTask? _task;
   List<int> _sequence = const [];
   int _playbackIndex = 0;
-  Duration? _lastAcceptedTap;
   late final BenchmarkSession _session = BenchmarkSession(
       sessionId: idGenerator.generate(),
       benchmarkId: BenchmarkIds.sequenceMemory,
@@ -91,6 +90,8 @@ class SequenceMemoryController extends ChangeNotifier {
   Duration get playbackStep => reducedMotion
       ? Duration.zero
       : Duration(milliseconds: (650 - (_state.level - 1) * 25).clamp(300, 650));
+  Duration get playbackGap =>
+      reducedMotion ? Duration.zero : const Duration(milliseconds: 120);
 
   void start() {
     if (_state.phase != SequencePhase.tutorial) return;
@@ -100,12 +101,6 @@ class SequenceMemoryController extends ChangeNotifier {
 
   bool tapTile(int tile) {
     if (_state.phase != SequencePhase.input) return false;
-    final nowElapsed = clock.elapsed;
-    if (_lastAcceptedTap != null &&
-        nowElapsed - _lastAcceptedTap! < const Duration(milliseconds: 50)) {
-      return false;
-    }
-    _lastAcceptedTap = nowElapsed;
     final expected = _sequence[_state.inputPosition];
     if (tile != expected) {
       haptics.error();
@@ -152,7 +147,6 @@ class SequenceMemoryController extends ChangeNotifier {
   void _startPlayback() {
     if (_state.phase == SequencePhase.completed) return;
     _playbackIndex = 0;
-    _lastAcceptedTap = null;
     _showNextTile();
   }
 
@@ -174,7 +168,19 @@ class SequenceMemoryController extends ChangeNotifier {
         highestCompletedLevel: _state.highestCompletedLevel,
         totalCorrectInputs: _state.totalCorrectInputs);
     notifyListeners();
-    _task = _scheduler.schedule(playbackStep, _showNextTile);
+    _task = _scheduler.schedule(playbackStep, _clearPlaybackTile);
+  }
+
+  void _clearPlaybackTile() {
+    if (_state.phase != SequencePhase.playback) return;
+    _state = SequenceMemoryState(
+        phase: SequencePhase.playback,
+        level: _state.level,
+        highlightedTile: null,
+        highestCompletedLevel: _state.highestCompletedLevel,
+        totalCorrectInputs: _state.totalCorrectInputs);
+    notifyListeners();
+    _task = _scheduler.schedule(playbackGap, _showNextTile);
   }
 
   Future<void> _finish({int? firstError}) async {

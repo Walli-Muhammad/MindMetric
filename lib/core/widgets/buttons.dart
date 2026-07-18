@@ -10,6 +10,7 @@ class PrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   @override
   Widget build(BuildContext context) => SizedBox(
+      width: double.infinity,
       height: 52,
       child: FilledButton(
           onPressed: onPressed,
@@ -27,6 +28,7 @@ class SecondaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   @override
   Widget build(BuildContext context) => SizedBox(
+      width: double.infinity,
       height: 52,
       child: OutlinedButton(
           onPressed: onPressed,

@@ -85,7 +85,7 @@ void main() {
             .toList());
     final result = const PerformanceDimensionCalculator()
         .calculate({BenchmarkIds.reactionTime: baseline});
-    expect(result.version, 1);
+    expect(result.version, 2);
     expect(result.dimensions[PerformanceDimension.speed]!.value,
         inInclusiveRange(0, 100));
     expect(
